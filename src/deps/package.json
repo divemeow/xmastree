@@ -1,0 +1,10 @@
+{
+  "name": "xmastree-deps",
+  "private": true,
+  "description": "圣诞树网页的全部第三方依赖：构建用的 three 和 esbuild，手势识别用的 MediaPipe 识别引擎。",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.21",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

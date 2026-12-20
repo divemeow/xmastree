@@ -1,0 +1,57 @@
+
+X: 1
+T: Il est n\'e, le divin enfant   [D,w]
+R: Christmas
+O: French Canadian
+Z: R. Stein, Dec. 24, 2007
+Q: "Mod\'er\'e"
+M: 4/4
+L: 1/8
+K: D
+% - - - - - - - - - -
+P: Refrain
+|: "D"A2d2 d2fd | "(Bm)"A2d2 "D"d4 | d2de "Bm"f2gf |[1 "Em"e2d2 "A7"e2{c}[e2A2] :|[2 d2e2 "Bm"f2gf | "A7"e2a2 "D"d4 H|]
+w: Il est n\'e le di-vin en-fant. Jou-ez haut-bois, r\'e-son-nez mu-set-tes. Chan-tons tous son a-v\`e-ne-ment.
+P: Verse
+[| "D"f2g2 a2gf | "G"g2b2 "D"a4 | f2g2 "F#m"a2ba |  "G"g2f2 "A7"f2e2 ||
+w:1.~De-puis plus de quat-re mille ans nous le pro-met-taient les Pro-ph\`e-tes.
+w:2.~Ah! Qu'il~est beau, qu'i* est char-mant. Ah! Que ses gr\^a-ces sont par-fai-tes.
+w:3.~Une \'e-tab-le est son loge-ment, un peu de paille et sa cou-chet-te.
+w:4.~O J\'e-sus! O Roi tout puis-sant! Tout pe-tit en-fant que vous \^e-tes.
+% - - -
+"D"f2g2 a2gf | "G"g2b2 "D"a4 | f2g2 "F#m"a2ba | "Em"g2f2 "A7"e4"a.G."y|]
+w:1.~De-puis plus de quat-re mille ans nous at-ten-dions cet heur-eux temps.
+w:2.~Ah! Qu'il est beau, qu'il est charm-ant, qu'il est doux ce di-vin en-fant.
+w:3.~Une \'e-ta-ble est son loge-ment pour un Dieu, quel a-bais-se-ment.
+w:4.~O J\'e-sus! O Roi tout puis-sant! R\'e-gnez sur nous en-ti\`e-re-ment.
+
+
+X: 2
+T: Il est n\'e, le divin enfant   [F]
+R: Christmas
+O: French Canadian
+Q: 100
+Z: R. Stein, Dec. 24, 2007
+Q: "Mod\'er\'e"
+M: 4/4
+L: 1/8
+K: F
+% - - - - - - - - - -
+"^A"|: "F"C2F2 F2AF | "Dm"C2F2 "F"F4 | F2FG "Dm"A2BA |[1 "Gm"G2F2 "C7"G2{E}[G2C2] :|[2 "C7"G2c2 "F"F4 H|]
+"^B"|: "F"A2B2 c2BA | "Bb"B2d2 "F"c4 | A2B2 "Am"c2dc |[1 "Bb"B2A2 "C7"A2G2 :|[2 "Gm"B2A2 "C7"G4"d.C."y|]
+
+
+X: 3
+T: Il est n\'e, le divin enfant   [G]
+R: Christmas
+O: French Canadian
+Q: 100
+Z: R. Stein, Dec. 24, 2007
+Q: "Mod\'er\'e"
+M: 4/4
+L: 1/8
+K: G
+% - - - - - - - - - -
+"^A"|: "G"D2G2 G2BG | "Em"D2G2 "G"G4 | G2GA "Em"B2cB |[1 "Am"A2G2 "D7"A2{F}[A2D2] :|[2 "D7"A2d2 "G"G4 H|]
+"^B"|: "G"B2c2 d2cB | "C"c2e2 "G"d4 | B2c2 "Bm"d2ed |[1 "C"c2B2 "D7"B2A2 :|[2 "Am"c2B2 "D7"A4"d.C."y|]
+

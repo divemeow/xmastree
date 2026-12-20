@@ -1,0 +1,28 @@
+
+X: 1
+T: Angels We Have Heard On High   [D]
+O: French
+R: song
+Z: 2025 John Chambers <jc:trillian.mit.edu>
+%%staves 1 [{2 3} 4]
+M: C
+L: 1/8
+K: D
+% - - - - - - - - - -
+V: 1 staves=4
+[| f2f2 f2a2 | a3g f4 | f2e2 f2a2 | f3e d4 | f2f2 f2a2 | a3g f4 | f2e2 f2a2 | f3e d4 ||
+|: a4 bagf | g4 agfe | f4 gfed | e3A A4 | d2e2 f2g2 | f4 e4 :| d8 |]
+% - - - - - - - - - -
+V: 2
+[| d2d2 d2d2 | d2c2 d4 | d2c2 d2d2 | d2c2 A4 | d2c2 d2d2 | d2c2 d4 | d2c2 d2d2 | d2c2 A4 ||
+|: a4 b4 | b4 c'4 | d'4 b4 | a3a a2g2 | f2g2 a2b2 | a4 g4 :| f8 |]
+% - - - - - - - - - -
+V: 3
+[| A2A2 A2A2 | B2A2 A4 | A2A2 A2A2 | A2G2 F4 | A2^A2 B2=A2 | B2A2 A4 | A2A2 A2A2 | A2G2 F4 ||
+|: d2fe d4- | d2ed c4- | c2dc B4 | A3A c2G2 | A6 d2 | A4 c4 :| A8 |]
+% - - - - - - - - - -
+V: 4
+[| D2D2 D2F2 | E2A2 D4 | D2A2 D2F2 | D4 A2D2 | D2F2 B2F2 | E2A2 D4 | D2A2 E2F2 | A4 D4 ||
+|: F4 G4 | E4 A4 | D4 BAGF | G2A2 A2E2 | D2E2 D2G2 | D4 E4 :| D8 |]
+% - - - - - - - - - -
+

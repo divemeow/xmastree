@@ -1,0 +1,1236 @@
+/* ---------- 变量 ---------- */
+/* 宿主预览可以覆盖下面六个变量；这里用零优先级给出默认值，宿主怎么设置都能生效。 */
+:where(:root) {
+  --zwork-preview-accent: #f4c542;
+  --zwork-preview-mode: dark;
+  --zwork-preview-font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --zwork-preview-type-scale: 1;
+  --zwork-preview-density: 1;
+  --zwork-preview-motion: full;
+}
+
+/* --rail-edge：窗口右边缘到右侧操作栏左边缘的距离，由脚本量出来写在根元素上；面板和提示都靠它让开操作栏。 */
+:where(html) { --rail-edge: 124px; }
+
+/* 原生控件（下拉列表、滚动条）的明暗跟着页面的外观走，而不是跟着系统；
+   否则外观与系统相反时，列表会变成深底深字或浅底浅字，看不见选项。 */
+:root:not([data-appearance="light"]) { color-scheme: dark; }
+:root[data-appearance="light"] { color-scheme: light; }
+
+:root[data-appearance="light"] body {
+  --glass: rgba(250, 251, 253, 0.8);
+  --glass-strong: rgba(252, 252, 254, 0.96);
+  --stroke: rgba(20, 28, 48, 0.14);
+  --text: #16202e;
+  --text-2: #2a3550;
+  --on-text: #ffffff;
+  --surface: rgba(20, 28, 48, 0.06);
+  --track: rgba(20, 28, 48, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --focus: #16202e;
+  --halo: 255, 255, 255;
+  --veil: rgba(236, 240, 248, 0.6);
+  --surface-strong: rgba(20, 28, 48, 0.11);
+}
+
+body {
+  /* 颜色按用途命名，全部是实色，便于核算对比度。 */
+  --glass: rgba(9, 16, 34, 0.74);
+  --glass-strong: rgba(9, 16, 34, 0.92);
+  --stroke: rgba(255, 255, 255, 0.16);
+  --text: #f3f5fa;
+  --text-2: #d3daea;
+  --on-text: #0d1424;
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-strong: rgba(255, 255, 255, 0.14);
+  --track: rgba(255, 255, 255, 0.24);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+  --focus: #ffffff;
+  --halo: 3, 6, 16;
+  --veil: rgba(3, 6, 16, 0.58);
+  --accent: var(--zwork-preview-accent, #f4c542);
+  --on-accent: #1c1503;
+
+  /* 字体与尺度 */
+  --font-ui: var(--zwork-preview-font-family, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif);
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "STZhongsong", "华文中宋", "Songti SC", "SimSun", "宋体", serif;
+  --font-latin: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --scale: var(--zwork-preview-type-scale, 1);
+  --density: var(--zwork-preview-density, 1);
+  --fs-title: calc(clamp(2rem, 4.4vw, 2.75rem) * var(--scale));
+  --fs-h2: calc(1.25rem * var(--scale));
+  --fs-body: calc(0.9375rem * var(--scale));
+  --fs-small: calc(0.8125rem * var(--scale));
+  --fs-caption: calc(0.75rem * var(--scale));
+  --sp-1: calc(4px * var(--density));
+  --sp-2: calc(8px * var(--density));
+  --sp-3: calc(12px * var(--density));
+  --sp-4: calc(16px * var(--density));
+  --sp-5: calc(24px * var(--density));
+
+  /* 动效 */
+  --ease-state: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 120ms;
+  --dur-state: 180ms;
+  --dur-enter: 260ms;
+  --dur-out: 320ms;
+}
+
+:root[data-motion-level="reduced"] body {
+  --dur-fast: 1ms;
+  --dur-state: 1ms;
+  --dur-enter: 1ms;
+  --dur-out: 1ms;
+}
+
+/* ---------- 基础 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  overflow: hidden;
+  background: #060b1c;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input, button, select { font: inherit; color: inherit; }
+input, .fallback, .toast, .notice, .field__hint, .help__list { -webkit-user-select: text; user-select: text; }
+/* 没有开启脚本时，这行说明停在画面底部，不和左上角的标题挤在一起。 */
+.noscript-hint { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon {
+  width: 22px; height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- 场景 ---------- */
+.stage { position: fixed; inset: 0; }
+
+#scene {
+  display: block;
+  width: 100%; height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+#scene:active { cursor: grabbing; }
+#scene.is-hover { cursor: pointer; }
+#scene:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -8px; border-radius: 10px; }
+
+/* 四角略暗，顶部略压，保证标题在星空上可读。只起衬托作用，不挡操作。 */
+.scrim {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 58%, rgba(3, 6, 16, 0.42) 100%),
+    linear-gradient(180deg, rgba(4, 8, 20, 0.5) 0%, transparent 22%);
+}
+:root[data-appearance="light"] .scrim {
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 58%, rgba(255, 255, 255, 0.24) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, transparent 24%);
+}
+/* 浅色外观下天空很亮，标题上下的两行小字改用更深的主要文字色。 */
+:root[data-appearance="light"] .masthead__eyebrow,
+:root[data-appearance="light"] .masthead__latin { color: var(--text); }
+
+/* ---------- 标题 ---------- */
+.masthead {
+  position: fixed;
+  left: calc(clamp(16px, 4vw, 48px) + env(safe-area-inset-left, 0px));
+  top: max(clamp(16px, 4vh, 40px), env(safe-area-inset-top, 0px));
+  right: calc(var(--rail-edge) + 16px);
+  margin: 0;
+  max-width: min(52vw, 540px);
+  pointer-events: none;
+  /* 盖在暗角上面：暗角只是用来衬托画面的，不该压在标题和提示的文字上。 */
+  z-index: 1;
+}
+/* 标题直接浮在星空上，字的周围带一圈很淡的光晕（深色外观下是暗的，浅色外观下是白的），后面有亮的东西时也读得清。 */
+.masthead__eyebrow, .masthead__title, .masthead__latin {
+  text-shadow: 0 0 2px rgba(var(--halo), 0.82), 0 0 10px rgba(var(--halo), 0.66), 0 2px 18px rgba(var(--halo), 0.6);
+}
+.masthead__eyebrow {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.14em;
+  color: var(--text-2);
+}
+.masthead__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-title);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.masthead__latin {
+  margin: var(--sp-1) 0 0;
+  font-family: var(--font-latin);
+  font-size: var(--fs-small);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+/* 提示直接浮在画面上，不加玻璃底；靠一圈柔和的光晕保证在任何背景上都读得清。 */
+.hint, .toast {
+  margin: 0;
+  font-size: var(--fs-small);
+  letter-spacing: 0.01em;
+  color: var(--text-2);
+  text-shadow: 0 0 2px rgba(var(--halo), 0.96), 0 0 8px rgba(var(--halo), 0.9), 0 0 18px rgba(var(--halo), 0.8);
+  text-align: center;
+  pointer-events: none;
+}
+.hint { margin-top: var(--sp-3); transition: opacity var(--dur-out) var(--ease-state); }
+.hint.is-hidden, body.has-toast .hint { opacity: 0; }
+
+/* 正在播放的曲名：点一下换下一首。曲名太长放不下时用省略号，不折成两行。 */
+.playing {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 100%;
+  height: 34px;
+  margin-top: var(--sp-3);
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  color: var(--text);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color var(--dur-fast) var(--ease-state);
+}
+.playing[hidden] { display: none; }
+.playing .icon { width: 18px; height: 18px; margin-left: var(--sp-1); color: var(--text-2); }
+.playing__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playing__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; color: var(--accent); }
+.playing__bars i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: playing-bar 1.1s ease-in-out infinite;
+}
+.playing__bars i:nth-child(2) { animation-delay: -0.7s; animation-duration: 0.9s; }
+.playing__bars i:nth-child(3) { animation-delay: -0.3s; animation-duration: 1.3s; }
+.playing__bars i:nth-child(4) { animation-delay: -0.9s; animation-duration: 1.0s; }
+@keyframes playing-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+/* 通知停在画面下方正中，避开右侧的操作栏。 */
+.toast {
+  position: fixed;
+  left: calc((100vw - var(--rail-edge)) / 2);
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  color: var(--text);
+  max-width: calc(100vw - var(--rail-edge) - 32px);
+  z-index: 2;
+  transition: opacity var(--dur-state) var(--ease-state), transform var(--dur-state) var(--ease-state);
+}
+.toast.is-hidden { opacity: 0; transform: translate(-50%, 6px); }
+
+/* 浅色外观下画面偏亮，提示和通知改用深色字加白色圆角底。 */
+:root[data-appearance="light"] .hint,
+:root[data-appearance="light"] .toast {
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  text-shadow: none;
+}
+:root[data-appearance="light"] .hint { display: inline-block; margin-top: var(--sp-2); }
+
+/* ---------- 右侧操作栏 ---------- */
+.rail {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  /* 先写 vh 再写 dvh：不认识 dvh 的旧浏览器会忽略后一条，仍然有一条可用的高度上限。 */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: var(--sp-2);
+  border-radius: 20px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid var(--stroke);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 16px 48px rgba(0, 0, 0, 0.32);
+}
+.rail::-webkit-scrollbar { display: none; }
+
+.rail__full { display: flex; flex-direction: column; gap: var(--sp-1); }
+.rail__mini { display: none; flex-direction: column; gap: 2px; }
+
+.rail__caps {
+  display: grid;
+  grid-template-columns: 44px 44px;
+  column-gap: var(--sp-1);
+  padding-bottom: var(--sp-1);
+  /* 三个字要排在一行里，所以字号有上限；界面整体放大字号时这两个标题不会叠到一起。 */
+  font-size: min(var(--fs-caption), 12.2px);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
+}
+/* 操作栏右栏里两组的小标题（目前只有“灯色”一组用到）。读屏软件另有专门的分组名称，这里的标题只是给眼睛看的。 */
+.rail__cap {
+  margin: 0 0 2px;
+  font-size: min(var(--fs-caption), 12.2px);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  text-align: center;
+  white-space: nowrap;
+}
+.rail__body { display: flex; align-items: flex-start; column-gap: var(--sp-1); }
+.rail__col { display: flex; flex-direction: column; gap: 2px; width: 44px; }
+.rail__set { display: flex; flex-direction: column; gap: 2px; }
+.rail__set--padded {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--stroke);
+}
+/* 操作那一组在宽窗口里属于右列，在窄窗口里接到下面去，由脚本挪动位置。 */
+.rail__actions:not(.is-detached) {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--stroke);
+}
+.rail__actions.is-detached {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--stroke);
+}
+
+.pick {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-state),
+    color var(--dur-fast) var(--ease-state),
+    transform var(--dur-fast) var(--ease-state);
+}
+.pick:active { transform: scale(0.94); }
+.pick[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pick .icon { width: 24px; height: 24px; }
+
+.swatch { display: inline-flex; gap: 3px; }
+.swatch i {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.act {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-state),
+    color var(--dur-fast) var(--ease-state),
+    transform var(--dur-fast) var(--ease-state);
+}
+.act:active { transform: scale(0.94); }
+.act[aria-pressed="true"] { background: var(--text); color: var(--on-text); }
+.act[aria-expanded="true"] { background: var(--surface); }
+
+/* ---------- 从操作栏旁边展开的面板 ---------- */
+.sheet {
+  position: fixed;
+  right: calc(var(--rail-edge) + var(--sp-3));
+  z-index: 3;
+  border-radius: 18px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid var(--stroke);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 16px 48px rgba(0, 0, 0, 0.32);
+  transform-origin: right center;
+  transition: opacity var(--dur-enter) var(--ease-enter), transform var(--dur-enter) var(--ease-enter);
+}
+.sheet[hidden] { display: none; }
+.sheet.is-enter { opacity: 0; transform: translateX(10px) scale(0.97); }
+
+.sheet--settings {
+  width: min(348px, calc(100vw - var(--rail-edge) - 44px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+
+.sheet--menu { width: 236px; padding: var(--sp-3); }
+.sheet__cap {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+.sheet__cap:not(:first-child) { margin-top: var(--sp-3); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tiles--themes { grid-template-columns: repeat(3, 1fr); }
+.tile {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: var(--sp-1) 2px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-state), color var(--dur-fast) var(--ease-state), transform var(--dur-fast) var(--ease-state);
+}
+.tile .icon { width: 24px; height: 24px; }
+.tile:active { transform: scale(0.96); }
+.tile[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.panel__head { display: flex; align-items: center; justify-content: space-between; margin: calc(var(--sp-2) * -1) calc(var(--sp-2) * -1) 0 var(--sp-3); }
+.panel__title { margin: 0; font-size: var(--fs-h2); font-weight: 600; line-height: 1.3; }
+
+/* 设置分成五类，同一时间只显示一类。 */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 11px;
+  background: var(--surface);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+.tab {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
+}
+.tab[aria-selected="true"] { background: var(--text); color: var(--on-text); font-weight: 600; }
+.pane[hidden] { display: none; }
+.pane:focus-visible { outline-offset: 4px; border-radius: 8px; }
+
+.field { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); }
+.field__label { font-size: var(--fs-small); color: var(--text-2); }
+.field__value { min-width: 44px; text-align: right; font-size: var(--fs-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.field__hint { grid-column: 1 / -1; margin: 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--text-2); }
+.pane > .field__hint { display: block; margin-top: var(--sp-3); }
+/* 设置里的一段说明，例如系统关闭了动画效果时的提示。 */
+.notice {
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  color: var(--text);
+}
+.notice[hidden] { display: none; }
+
+.segment { display: flex; grid-column: 2 / -1; padding: 2px; border-radius: 11px; background: var(--surface); }
+.segment__item {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  border: 0;
+  margin: 0;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
+}
+/* 面板里的分段控件用单色选中态，金色留给操作栏上选中的那一个。 */
+.segment__item[aria-pressed="true"] { background: var(--text); color: var(--on-text); font-weight: 600; }
+
+/* 设置面板里的灯色：每种一个带色点和名称的按钮。 */
+.choices { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 2 / -1; }
+.choice {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
+}
+.choice[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.select {
+  grid-column: 2 / -1;
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  /* 输入框和下拉框的字不小于 16px：iPhone 上的浏览器碰到字号更小的输入框，点进去会把整个页面放大。 */
+  font-size: max(1rem, var(--fs-small));
+  cursor: pointer;
+}
+.select:focus-visible { outline-offset: 0; }
+
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--text); border: 0; }
+
+.field--actions { grid-template-columns: auto 1fr; }
+.field--actions .btn { width: auto; padding: 0 var(--sp-3); white-space: normal; text-align: center; }
+.field--actions .btn--quiet { justify-self: end; }
+
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-state), transform var(--dur-fast) var(--ease-state);
+}
+.btn:active { transform: scale(0.97); }
+.btn .icon { width: 18px; height: 18px; }
+.btn--primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn--quiet { background: transparent; color: var(--text-2); }
+/* “恢复默认”点过一次之后处在“等再点一次确认”的状态，样式上像按下的开关。 */
+.btn--quiet[data-armed="true"] { background: var(--text); color: var(--on-text); font-weight: 600; }
+.btn[hidden] { display: none; }
+.btn--wide { width: 100%; margin-top: var(--sp-3); }
+
+/* “怎么玩”默认收起，点开才展开，不挤占设置的空间。 */
+.help { margin-top: var(--sp-3); border-top: 1px solid var(--stroke); }
+.help__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+}
+.help__title::-webkit-details-marker { display: none; }
+.help__title::after {
+  content: "";
+  width: 7px; height: 7px;
+  margin-right: var(--sp-2);
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-state) var(--ease-state);
+}
+.help[open] .help__title::after { transform: translateY(2px) rotate(-135deg); }
+.help__list { margin: 0 0 var(--sp-2); padding: 0; list-style: none; display: grid; gap: var(--sp-2); font-size: var(--fs-small); color: var(--text); }
+
+.panel__foot { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--stroke); }
+.about-link {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-state);
+}
+.about-link:hover { background: var(--surface); }
+.about-link__version {
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 悬停样式 ---------- */
+/* 触屏上没有真正的悬停，点过的按钮却会一直留着悬停时的底色。所以悬停样式只在支持悬停的设备上生效。 */
+@media (hover: hover) {
+  .playing:hover { background: var(--glass-strong); }
+  .pick:hover, .act:hover, .tab:hover, .segment__item:hover, .btn--quiet:hover, .about-link:hover { background: var(--surface); }
+  .btn--quiet:hover { color: var(--text); }
+  .tile:hover, .choice:hover, .btn:hover { background: var(--surface-strong); }
+  .btn--primary:hover { background: var(--accent); filter: brightness(1.06); }
+}
+
+/* ---------- 关于页面 ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+}
+.modal[hidden] { display: none; }
+.modal__backdrop { position: absolute; inset: 0; background: var(--veil); }
+.modal__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  min-width: 0;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  border-radius: 20px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid var(--stroke);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 24px 64px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-3) var(--sp-1) var(--sp-4);
+}
+.modal__title { margin: 0; font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; line-height: 1.3; }
+.modal__body {
+  overflow-y: auto;
+  /* 正文里有一处很长的网址，放大字号时也要能断行，不然会把整张卡片撑出窗口。 */
+  overflow-wrap: anywhere;
+  padding: var(--sp-2) var(--sp-4) var(--sp-5);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.about__lead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.about__badge {
+  padding: 2px var(--sp-2);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.about__facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--sp-4); margin: 0 0 var(--sp-2); }
+.about__facts dt { font-size: var(--fs-caption); letter-spacing: 0.06em; color: var(--text-2); }
+.about__facts dd { margin: 2px 0 0; font-size: var(--fs-body); font-weight: 600; color: var(--text); }
+.modal__body h3 {
+  margin: var(--sp-4) 0 var(--sp-1);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.modal__body p { margin: 0; color: var(--text); }
+.modal__body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); color: var(--text); }
+.modal__body li { display: grid; grid-template-columns: 3.75em 1fr; gap: var(--sp-2); }
+.modal__body li b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.license {
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-3);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", monospace;
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+/* ---------- 隐藏界面 ---------- */
+.is-quiet .rail,
+.is-quiet .masthead,
+.is-quiet .scrim,
+.is-quiet .sheet { display: none; }
+.is-quiet { --rail-edge: 0px; }
+/* 界面藏起来以后通知不再显示，但读屏还要能听到它（比如“按 H 键可以找回界面”），所以只在视觉上隐藏。 */
+.is-quiet .toast {
+  left: auto; bottom: auto;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  transform: none;
+  opacity: 1;
+}
+
+/* ---------- 入场 ---------- */
+/* 画面出来之前，先把标题和操作栏藏起来；入场进行期间再把操作提示藏着，等入场结束才出现。
+   根元素上的 data-intro 由 index.html 开头的小脚本写下（wait），入场开始时由界面部分改成 play，结束后撤掉。 */
+:root[data-intro="wait"] .masthead,
+:root[data-intro="wait"] .rail,
+:root[data-intro] .hint { opacity: 0; }
+.act--reveal[hidden] { display: none; }
+.act--reveal {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  z-index: 4;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+
+/* 心愿卡片 */
+.sheet--wish { width: min(388px, calc(100vw - var(--rail-edge) - 44px)); padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+.sheet--wish .field__label { display: block; font-size: var(--fs-body); color: var(--text); font-weight: 500; }
+.wish-row { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--sp-3);
+  border-radius: 11px;
+  border: 1px solid var(--stroke);
+  background: var(--surface);
+  color: var(--text);
+  font-size: max(1rem, var(--fs-body));
+}
+.input::placeholder { color: var(--text-2); opacity: 1; }
+.input[aria-invalid="true"] { border-color: var(--accent); }
+.sheet--wish .field__hint { margin-top: var(--sp-2); }
+
+/* ---------- 无法显示三维画面时 ---------- */
+.fallback {
+  position: fixed;
+  left: 50%; top: 40%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px));
+  padding: var(--sp-5);
+  border-radius: 18px;
+  background: var(--glass-strong);
+  text-align: center;
+}
+.fallback[hidden] { display: none; }
+.no-webgl .rail, .no-webgl .hint, .no-webgl .sheet, .no-webgl .playing, .no-webgl #scene { display: none; }
+.no-webgl { --rail-edge: 0px; }
+.fallback__title { margin: 0 0 var(--sp-2); font-family: var(--font-display); font-size: var(--fs-h2); }
+.fallback__text { margin: 0; color: var(--text-2); font-size: var(--fs-small); }
+
+/* ---------- 窄窗口：操作栏只留当前选中的，其余点开再挑 ---------- */
+/* 窗口矮到放不下整条操作栏时也换成这种形态，免得操作栏里出现一小段滚动。 */
+@media (max-width: 719px), (max-height: 679px) {
+  .rail__full { display: none; }
+  .rail__mini { display: flex; }
+  .masthead { left: calc(16px + env(safe-area-inset-left, 0px)); text-align: center; }
+  .playing { margin-left: auto; margin-right: auto; }
+  .masthead .playing:not([hidden]) { display: flex; }
+  .sheet--settings {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: auto;
+    max-height: none;
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    border: 0;
+    transform-origin: right center;
+  }
+  .sheet--settings.is-enter { transform: translateX(24px); }
+  .sheet--menu { width: min(252px, calc(100vw - var(--rail-edge) - 28px)); }
+  .sheet--wish { left: 12px; right: 12px; top: max(200px, 30vh); width: auto; }
+  .sheet--wish.is-enter { transform: translateY(8px); }
+  .wish-row { flex-direction: column; }
+  /* 上下排列时输入框不再拉伸占满，要写明不伸缩，高度才是 44px。 */
+  .sheet--wish .input { flex: none; }
+  .toast { bottom: max(20px, env(safe-area-inset-bottom, 0px)); }
+  /* 窄窗口里提示放到画面下方，那里只有雪地，不挡着树。 */
+  .hint { position: fixed; left: 12px; right: calc(var(--rail-edge) + 8px); bottom: max(22px, env(safe-area-inset-bottom, 0px)); margin: 0; }
+  .field { grid-template-columns: 64px 1fr auto; }
+  /* 窄窗口里两个操作按钮上下各占一行，文字不会被挤成竖排。 */
+  .field--actions { grid-template-columns: 1fr; }
+  .field--actions .btn { white-space: nowrap; }
+  .field--actions .btn--quiet { justify-self: stretch; }
+  .modal { padding: var(--sp-2); }
+  .modal__card { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+}
+
+@media (max-width: 374px) {
+  .masthead__latin { letter-spacing: 0.12em; }
+}
+
+/* ---------- 降低透明度 ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  /* 浅色外观下玻璃底色是由优先级更高的选择器给出的，所以这里深浅两种外观要各写一条，优先级同样高。 */
+  :root:not([data-appearance="light"]) body { --glass: #0d1424; --glass-strong: #0d1424; }
+  :root[data-appearance="light"] body { --glass: #fafbfd; --glass-strong: #fcfcfe; }
+  .rail, .sheet, .modal__card, .act--reveal, .playing { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- 强制配色（Windows 的高对比度主题）---------- */
+/* 系统会把背景色统一换掉，只靠底色表示的“选中”就看不出来。这里给选中的控件补上一圈轮廓；
+   灯色的色点必须保留颜色，所以不跟着系统的配色走。 */
+@media (forced-colors: active) {
+  .pick[aria-pressed="true"],
+  .act[aria-pressed="true"],
+  .tile[aria-pressed="true"],
+  .segment__item[aria-pressed="true"],
+  .tab[aria-selected="true"],
+  .choice[aria-pressed="true"],
+  .btn--quiet[data-armed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .swatch i { forced-color-adjust: none; }
+}
+
+/* ---------- 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    --dur-fast: 1ms;
+    --dur-state: 1ms;
+    --dur-enter: 1ms;
+    --dur-out: 1ms;
+  }
+  .playing__bars i { animation: none; transform: scaleY(0.7); }
+}
+:root[data-motion-level="reduced"] .playing__bars i { animation: none; transform: scaleY(0.7); }
+
+
+/* ---------- V0.0.5：照片、手势、小屋 ---------- */
+/* 照片面板和手势面板。和设置面板一样宽，内容多时在面板里滚动。 */
+.sheet--tool {
+  width: min(348px, calc(100vw - var(--rail-edge) - 44px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+.field--stack { grid-template-columns: 1fr; gap: var(--sp-2); }
+.field--stack .input { width: 100%; }
+
+/* 选照片的区域：点一下打开选图的窗口。 */
+.drop {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 64px;
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1.5px dashed var(--track);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  cursor: pointer;
+  transition: border-color var(--dur-state) var(--ease-state), background-color var(--dur-state) var(--ease-state);
+}
+.drop .icon { color: var(--accent); }
+.drop:focus-within, .drop.is-over { border-color: var(--accent); background: var(--surface-strong); color: var(--text); }
+
+/* 已选照片的缩略图。选中的那张有一圈金色的边，右上角是取下它的按钮。 */
+.thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-2); margin-top: var(--sp-3); }
+.thumbs:empty { display: none; }
+.thumb {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--surface) center / cover no-repeat;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow var(--dur-state) var(--ease-state);
+}
+.thumb.is-current { box-shadow: inset 0 0 0 3px var(--accent); }
+/* 已经挂在树上的照片，左下角有一个金色的小圆点。 */
+.thumb[data-hung="true"]::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--glass-strong);
+}
+.thumb__pick {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.thumb__remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-strong);
+  color: var(--text);
+  cursor: pointer;
+}
+.thumb__remove .icon { width: 14px; height: 14px; }
+
+/* 手势面板里的状态一行：一个进度环和一句状态。摄像头的画面只送去识别，页面上不显示它。 */
+.camera-box { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); min-height: 44px; font-size: var(--fs-small); color: var(--text); }
+.camera-box[hidden] { display: none; }
+/* 进度环：手势保持的时间越长，环画得越满。 */
+.ring {
+  --progress: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--progress) * 1turn), var(--track) 0);
+}
+.ring i { width: 18px; height: 18px; border-radius: 50%; background: var(--glass-strong); }
+
+/* 手势说明。图标是每种手势的样子。 */
+.gestures { margin: var(--sp-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); font-size: var(--fs-small); color: var(--text-2); }
+.gestures li { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: var(--sp-2); }
+.gestures .icon { width: 26px; height: 26px; color: var(--text); }
+.gestures b { display: block; font-weight: 500; color: var(--text); }
+.gestures li[data-gesture] { border-radius: 10px; transition: background-color var(--dur-state) var(--ease-state); }
+.gestures li.is-now { background: var(--surface-strong); }
+
+/* 左下角：在树下和小屋之间切换。 */
+.places {
+  position: fixed;
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid var(--stroke);
+}
+.place {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 38px;
+  padding: 0 var(--sp-3) 0 var(--sp-2);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color var(--dur-state) var(--ease-state), color var(--dur-state) var(--ease-state);
+}
+.place .icon { width: 20px; height: 20px; }
+.place[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+/* 小屋里的彩蛋进度和提示按钮，叠在场景切换的上面。 */
+.hunt {
+  position: fixed;
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  bottom: calc(max(20px, env(safe-area-inset-bottom, 0px)) + 50px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding-left: var(--sp-3);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid var(--stroke);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.hunt[hidden] { display: none; }
+.hunt .btn { min-height: 38px; padding: 0 var(--sp-3); }
+
+/* 做 OK 手势时浮现的一句话。 */
+.blessing {
+  position: fixed;
+  left: 50%;
+  top: 44%;
+  z-index: 4;
+  width: min(560px, calc(100vw - var(--rail-edge) - 48px));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.blessing[hidden] { display: none; }
+.blessing__text {
+  margin: 0;
+  padding: var(--sp-5);
+  border-radius: 20px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid var(--stroke);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 24px 64px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-display);
+  font-size: calc(1.5rem * var(--scale));
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text);
+  animation: blessing-in 520ms var(--ease-enter) both;
+}
+.blessing.is-leaving .blessing__text { animation: blessing-out var(--dur-out) var(--ease-state) both; }
+@keyframes blessing-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes blessing-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* 看照片的大图。 */
+.lightbox { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: var(--sp-4); }
+.lightbox[hidden] { display: none; }
+.lightbox::before { content: ""; position: absolute; inset: 0; background: var(--veil); }
+.lightbox__card {
+  position: relative;
+  margin: 0;
+  max-width: min(520px, 100%);
+  padding: var(--sp-3);
+  border-radius: 18px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+  border: 1px solid var(--stroke);
+}
+.lightbox__card img { display: block; max-width: 100%; max-height: 64vh; max-height: 64dvh; border-radius: 10px; }
+.lightbox__row { display: flex; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); }
+
+/* 拖着图片经过画面时的提示，和切换场景时盖住画面的遮罩。 */
+.drop-veil {
+  position: fixed;
+  inset: 12px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 22px;
+  background: var(--veil);
+  pointer-events: none;
+}
+.drop-veil[hidden] { display: none; }
+.drop-veil p { margin: 0; padding: 0 var(--sp-4); font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 600; text-align: center; color: var(--text); text-shadow: 0 0 12px rgba(var(--halo), 0.9); }
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  background: #060b1c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 460ms var(--ease-state);
+}
+.veil.is-on { opacity: 1; }
+
+/* 在小屋里时：操作栏只留操作按钮，设置里只留和屋里有关的几项。 */
+body[data-place="house"] .rail__caps,
+body[data-place="house"] #rail-hang,
+body[data-place="house"] #rail-place,
+body[data-place="house"] #rail-theme,
+body[data-place="house"] #btn-mini-item,
+body[data-place="house"] #btn-mini-theme { display: none; }
+body[data-place="house"] .rail__actions { margin-top: 0; padding-top: 0; border-top: 0; }
+body[data-place="house"] .tabs { grid-template-columns: repeat(2, 1fr); }
+body[data-place="house"] #tab-lights,
+body[data-place="house"] #tab-dress,
+body[data-place="house"] #tab-scene { display: none; }
+.is-quiet .places, .is-quiet .hunt { display: none; }
+
+@media (hover: hover) {
+  .place:hover, .thumb__remove:hover { background: var(--surface); }
+  .place[aria-pressed="true"]:hover { background: var(--accent); }
+  .drop:hover { background: var(--surface-strong); color: var(--text); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .places, .hunt, .blessing__text, .lightbox__card, .thumb__remove { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  .place[aria-pressed="true"],
+  .thumb.is-current,
+  .learn .btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blessing__text, .blessing.is-leaving .blessing__text { animation: none; }
+  .veil { transition: none; }
+}
+:root[data-motion-level="reduced"] .blessing__text,
+:root[data-motion-level="reduced"] .blessing.is-leaving .blessing__text { animation: none; }
+:root[data-motion-level="reduced"] .veil { transition: none; }
+
+/* 窄窗口：面板横跨窗口，场景切换只留图标，并且让开下方的操作提示。 */
+@media (max-width: 719px), (max-height: 679px) {
+  .sheet--tool { left: 12px; right: calc(var(--rail-edge) + 8px); width: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+  .sheet--tool.is-enter { transform: translateY(8px); }
+  .places { left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(max(22px, env(safe-area-inset-bottom, 0px)) + 44px); }
+  .place { height: 44px; padding: 0 var(--sp-3); }
+  .place span { display: none; }
+  .hunt { left: max(12px, env(safe-area-inset-left, 0px)); bottom: calc(max(22px, env(safe-area-inset-bottom, 0px)) + 98px); }
+  .blessing { top: 40%; width: calc(100vw - 32px); }
+  .blessing__text { font-size: var(--fs-h2); }
+}
+
+/* 左下角的“手势”按钮：面板开着时底色略亮，摄像头开着时下面亮一条金线。 */
+.place--tool { padding: 0 var(--sp-3); }
+.place--tool[aria-expanded="true"] { background: var(--surface); }
+.place--tool.is-live { box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* 这些小控件的样子不变，但把能点到的范围扩大到至少 44 像素：触屏上不容易点空。 */
+.tab, .segment__item, .choice, .place, .hunt .btn, .playing { position: relative; }
+.tab::before, .segment__item::before, .choice::before, .place::before, .hunt .btn::before, .playing::before { content: ''; position: absolute; inset: -4px; }
+/* 缩略图角上的“取下并删除”故意不扩大：它贴着缩略图本身的选择区，扩出去会盖住选择、变成容易误删。 */

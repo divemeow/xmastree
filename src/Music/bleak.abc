@@ -1,0 +1,75 @@
+X: 0
+T: In the Bleak Midwinter
+K:
+
+
+X: 1
+P: In the Bleak Midwinter   [D]
+R: air, march
+Z: 2008 John Chambers <jc:trillian.mit.edu>
+M: C
+L: 1/8
+K: D
+%
+[| "D"F3G A2F2 | "Bm"E4 D4 | "Em"E3F     E2B,2| "A7"E8 \
+|| "D"F3G A2F2 | "Bm"E4 D4 | "Em"E3F "A7"E2D2 |  "D"D8 |]
+[| "G"G3F G2A2 | "Bm"B4 F4 |  "D"A3F  "G"E2D2 | "A7"[E8C8] "^I"\
+|| "D"F3G A2F2 | "Bm"E4 D4 | "Em"E3F "A7"E2D2 |  "D"D8 |]
+
+
+X: 2
+P: In the Bleak Midwinter   [G]
+R: air, march
+Z: 2008 John Chambers <jc:trillian.mit.edu>
+M: C
+L: 1/8
+K: G
+%
+[| "G"B3c d2B2 | "Em"A4 G4 | "Am"A3B     A2E2 | "D7"A8 \
+|| "G"B3c d2B2 | "Em"A4 G4 | "Am"A3B "D7"A2G2 |  "G"G8 |]
+[| "C"c3B c2d2 | "Em"e4 B4 |  "G"d3B  "C"A2G2 | "D7"[A8F8] "^I"\
+|| "G"B3c d2B2 | "Em"A4 G4 | "Am"A3B "D7"A2G2 |  "G"G8 |]
+
+
+X: 3
+P: In the Bleak Midwinter   [C]
+R: air, march
+Z: 2008 John Chambers <jc:trillian.mit.edu>
+M: C
+L: 1/8
+K: C
+%
+[| "C"E3F G2E2 | "Am"D4 C4 | "Dm"D3E    D2A,2 | "G7"D8 \
+|| "C"E3F G2E2 | "Am"D4 C4 | "Dm"D3E "G7"D2C2 |  "C"C8 |]
+[| "F"F3E F2G2 | "Am"A4 E4 |  "C"G3E  "F"D2C2 | "G7"[D8B,8] "^I"\
+|| "C"E3F G2E2 | "Am"D4 C4 | "Dm"D3E "G7"D2C2 |  "C"C8 |]
+
+
+X: 4
+P: In the Bleak Midwinter   [F]
+R: air, march
+Z: 2008 John Chambers <jc:trillian.mit.edu>
+M: C
+L: 1/8
+K: F
+%
+[| "F"A3B c2A2 | "Dm"G4 F4 | "Gm"G3A     G2D2 | "C7"G8 \
+|| "F"A3B c2A2 | "Dm"G4 F4 | "Gm"G3A "C7"G2F2 |  "F"F8 |]
+[|"Bb"B3A B2c2 | "Dm"d4 A4 |  "F"c3A "Bb"G2F2 | "C7"[G8E8] "^I"\
+|| "F"A3B c2A2 | "Dm"G4 F4 | "Gm"G3A "C7"G2F2 |  "F"F8 |]
+%%sep 1 1 500
+%%text This tune is also played as a jig:
+
+
+X: 5
+P: In the Bleak Midwinter   [F]
+R: jig (originally 4/4, 16 bars)
+Z: 2008 John Chambers <jc:trillian.mit.edu>
+M: 6/8
+L: 1/8
+K: F
+|: "F"A2B c2A | "Dm"G3 F3 | "Gm"G2A     G2D | "C7"G6 \
+|  "F"A2B c2A | "Dm"G3 F3 | "Gm"G2A "C7"G2F |  "F"F6 :|
+|:"Bb"B2A B2c | "Dm"d3 A3 |  "F"c2A "Bb"G2F | "C7"[G6E6] \
+|  "F"A2B c2A | "Dm"G3 F3 | "Gm"G2A "C7"G2F |  "F"F6 :|
+

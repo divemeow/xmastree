@@ -1,0 +1,16 @@
+X: 1
+T: Adeste Fideles
+T: O Come All ye Faithful   [D]
+C: attr. John Francis Wade (1211-1786)
+R: song
+Z: 2025 John Chambers <jc:trillian.mit.edu>
+S: 2023 Handout of unknown origin
+M: 2/4
+L: 1/4
+K: D
+% %continueall yes
+"^I."||\
+"G"G F "Em"E D | "A"C2 "D"D "G"G | "D"F2 "A"E> D | "D"D2- D "^V."|: D | "D"D A, D | "A"E2 A,2 |
+"D"F "A"E "D"F "G"G | "D"F2 "A"E || D | "Bm"D2 C B, | "F#m"C D E F | "A"C2 "E"B,> A, | "A"A,3 || z |
+"D"A2 G F | "G"G2 "D"F2 | "Em"E F "Bm"D E | "A"C> B, A, "^C."|| D | "D"D C D E | D2 A, F |
+"D"F "Em"E "D"F "G"G | "D"F2 "A"E || F | "G"G F "Em"E D | "A"C2 "D"D "G"G | "D"F2 "A"E> D | "D"D3 :|

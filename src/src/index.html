@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#060b1c">
+<title>圣诞快乐 · 互动圣诞树</title>
+<meta name="description" content="雪夜里的一棵圣诞树：拖动旋转、换灯色、往树上挂装饰、在雪地上摆摆件、放飞许愿灯，还有十一首圣诞音乐。离线可用。">
+<!--INLINE:STYLE-->
+<script>
+  // 入场动画开始之前，先把标题和操作栏藏起来，等第一帧画面出来后再依次出现（见 src/intro.js）。
+  // 动效被暂停过、或系统要求减少动态效果时不播入场，也就不藏。
+  // 后面的脚本万一没能运行，几秒后照样把它们显示出来。
+  (function () {
+    var root = document.documentElement;
+    var paused = false;
+    try {
+      // 存档的键与 src/lib/storage.js 里的相同。
+      var saved = JSON.parse(localStorage.getItem('xmastree.v2') || 'null');
+      paused = Boolean(saved && saved.settings && saved.settings.motionPaused);
+    } catch (error) {}
+    if (paused || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    root.setAttribute('data-intro', 'wait');
+    setTimeout(function () { root.removeAttribute('data-intro'); }, 8000);
+  })();
+</script>
+</head>
+<body>
+
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9.5 17.5V6.2l9-1.8v11.1"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.8l8.5 5.2L6 17.2z"/><path d="M17.5 6v12"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.5 3.5v4.2h-4.2"/><path d="M12 9.2v5.6M9.6 12.4l2.4 2.4 2.4-2.4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10.5"/><path d="M7.5 10.5l4.5 4 4.5-4"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14.5L4.5 10 9 5.5"/><path d="M4.5 10h9.2a5.3 5.3 0 0 1 0 10.6H11"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M10.6 5.3a9.8 9.8 0 0 1 1.4-.1c5 0 8.6 3.6 10 6.8a13 13 0 0 1-2.6 3.6M6.4 6.9A13.4 13.4 0 0 0 2 12s3.6 6.8 10 6.8a9.6 9.6 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-show" viewBox="0 0 24 24"><path d="M2 12s3.6-6.8 10-6.8S22 12 22 12s-3.6 6.8-10 6.8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+
+  <symbol id="o-bauble" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6.5"/><path d="M10.2 7.6V5.4h3.6v2.2"/><path d="M12 5.4V3.6"/><path d="M9.2 12.2a3.6 3.6 0 0 1 2-2"/></symbol>
+  <symbol id="o-snowman" viewBox="0 0 24 24"><circle cx="12" cy="16.4" r="4.8"/><circle cx="12" cy="9" r="3.3"/><path d="M8.6 8.2h6.8"/><path d="M9.4 8.2V5.2h5.2v3"/><circle cx="12" cy="4.4" r="1" fill="currentColor" stroke="none"/><path d="M12 9l2.3.5"/><circle cx="10.7" cy="8.3" r=".7" fill="currentColor" stroke="none"/><path d="M12 14.8v.1M12 17.6v.1M7.6 14.4L5 12.4M16.4 14.4L19 12.4"/></symbol>
+  <symbol id="o-gingerbread" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.1"/><path d="M9.8 9.1c-1.3.4-2.8 1.2-3.9 2.4a1.5 1.5 0 0 0 2.1 2.1l1.9-1.4v2.4l-2.1 3.6a1.5 1.5 0 0 0 2.6 1.5l1.6-2.2 1.6 2.2a1.5 1.5 0 0 0 2.6-1.5l-2.1-3.6v-2.4l1.9 1.4a1.5 1.5 0 0 0 2.1-2.1c-1.1-1.2-2.6-2-3.9-2.4"/><circle cx="10.8" cy="6.2" r=".7" fill="currentColor" stroke="none"/><circle cx="13.2" cy="6.2" r=".7" fill="currentColor" stroke="none"/><path d="M10.6 7.6c.4.5 2.4.5 2.8 0"/></symbol>
+  <symbol id="o-gift" viewBox="0 0 24 24"><path d="M4.5 10.5h15v9a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/><path d="M4.5 14.5h15M12 10.5v10"/><path d="M12 10.5C10.4 7.1 6.4 6.6 6.4 9.1s3.6 1.9 5.6 1.4c2 .5 5.6 1.1 5.6-1.4s-4-2-5.6 1.4z"/></symbol>
+  <symbol id="o-stocking" viewBox="0 0 24 24"><path d="M7.8 3.5h7.6v3.4H7.8z"/><path d="M9.2 6.9v5.4l4.7 5a3.3 3.3 0 0 1-2.4 5.6h-1.8a3.3 3.3 0 0 1-2.5-5.4l1.4-1.5V6.9"/></symbol>
+  <symbol id="o-bow" viewBox="0 0 24 24"><path d="M12 12C10.6 9.4 8.2 7.7 5.6 7.7c-1.4 0-2.3 1-2.3 2.3v4c0 1.3.9 2.3 2.3 2.3 2.6 0 5-1.7 6.4-4.3z"/><path d="M12 12c1.4-2.6 3.8-4.3 6.4-4.3 1.4 0 2.3 1 2.3 2.3v4c0 1.3-.9 2.3-2.3 2.3-2.6 0-5-1.7-6.4-4.3z"/><circle cx="12" cy="12" r="1.5"/><path d="M10.7 13.4l-2.2 6 2.7-1.2 1-4.3M13.3 13.4l2.2 6-2.7-1.2-1-4.3"/></symbol>
+  <symbol id="o-pinecone" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="5.2" ry="7.2"/><path d="M12 6.8V4.2"/><path d="M9 8.6c1 .6 2 .9 3 .9s2-.3 3-.9M7.6 11.4c1.5 1.1 2.9 1.6 4.4 1.6s2.9-.5 4.4-1.6M7.4 14.8c1.6 1.1 3.1 1.6 4.6 1.6s3-.5 4.6-1.6M8.4 18.2c1.2.8 2.4 1.2 3.6 1.2s2.4-.4 3.6-1.2"/></symbol>
+  <symbol id="o-candy" viewBox="0 0 24 24"><path d="M8 20.5V9a4 4 0 0 1 8 0v1.2"/><path d="M8 14.6l4-1.6M8 10.4l3.4-1.4M13.9 6.4l-2.6 3.1"/></symbol>
+  <symbol id="o-snowflake" viewBox="0 0 24 24"><path d="M12 3.5v17M4.6 7.75l14.8 8.5M19.4 7.75l-14.8 8.5"/><path d="M9.8 5.2l2.2 2 2.2-2M9.8 18.8l2.2-2 2.2 2"/></symbol>
+  <symbol id="o-bell" viewBox="0 0 24 24"><path d="M12 3.6a1.3 1.3 0 0 1 1.3 1.3v.5a5.2 5.2 0 0 1 3.9 5v3.4l1.4 2.4H5.4l1.4-2.4v-3.4a5.2 5.2 0 0 1 3.9-5v-.5A1.3 1.3 0 0 1 12 3.6z"/><path d="M10 19.2a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="o-wish" viewBox="0 0 24 24"><path d="M12 3.5v3.2"/><path d="M8.6 6.7h6.8l3 3.4v9.4a1 1 0 0 1-1 1H6.6a1 1 0 0 1-1-1v-9.4z"/><circle cx="12" cy="9.6" r="1.1"/><path d="M9 13.4h6M9 16.4h3.6"/></symbol>
+  <symbol id="o-tree" viewBox="0 0 24 24"><path d="M12 3.2l4 5h-2.3l3.3 4.2h-2.7l3.2 4.1H6.5l3.2-4.1H7l3.3-4.2H8z"/><path d="M12 16.5v4"/><path d="M12 6.6v.1M9.4 12.2v.1M14.6 12.2v.1"/></symbol>
+  <symbol id="o-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M5 16.5l4.6-4.8 3.6 3.7 3.1-3.1 3.2 3.2"/><circle cx="15.6" cy="9.6" r="1.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 11l5.5-3.2v8.4L15.5 13"/><circle cx="9.2" cy="12" r="2.2"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4.5l8.5 7"/><path d="M6 9.8v9.7h12V9.8"/><path d="M10 19.5v-5.2h4v5.2"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3l4.6 5.6h-2.4l3.9 4.9h-2.7l3.3 4.2H5.3l3.3-4.2H5.9l3.9-4.9H7.4z"/><path d="M12 17.7v3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4.5"/><path d="M7.5 9L12 4.5 16.5 9"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5"/><path d="M10.5 21h3"/><path d="M8 14.6a5.6 5.6 0 1 1 8 0c-.9.9-1.5 1.7-1.5 2.9h-5c0-1.2-.6-2-1.5-2.9z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.2 7V4.5h5.6V7"/><path d="M7 7l1 12.5h8L17 7"/><path d="M10.6 10.5v6M13.4 10.5v6"/></symbol>
+
+  <symbol id="g-open" viewBox="0 0 24 24"><path d="M7.4 11.5V6.8a1.25 1.25 0 0 1 2.5 0v3.4"/><path d="M9.9 10.2V4.9a1.25 1.25 0 0 1 2.5 0v5.3"/><path d="M12.4 10.2V5.9a1.25 1.25 0 0 1 2.5 0v4.9"/><path d="M14.9 10.8V7.8a1.25 1.25 0 0 1 2.5 0v6c0 3.9-2.4 6.7-6 6.7-2.7 0-4.3-1.4-5.5-3.6l-1.7-3.3c-.5-.9.5-1.9 1.4-1.3l1.8 1.3"/></symbol>
+  <symbol id="g-fist" viewBox="0 0 24 24"><path d="M6.5 12.5V10.3a2 2 0 0 1 2-2h7.3a2 2 0 0 1 2 2v4.2a5.2 5.2 0 0 1-5.2 5.2h-.9a5.2 5.2 0 0 1-5.2-5.2z"/><path d="M10.6 8.3v3.7M13.6 8.3v3.7M16.6 9.6v2.9"/><path d="M8.5 10.6L6.3 8.8c-.9-.7-.3-2.1.8-1.9l2.1.5"/></symbol>
+  <symbol id="g-ok" viewBox="0 0 24 24"><circle cx="9.6" cy="14.2" r="3.6"/><path d="M12.5 11.7l1.3-5.4a1.3 1.3 0 0 1 2.5.6l-1.2 5"/><path d="M15.1 11.9l2.2-4.4a1.3 1.3 0 0 1 2.3 1.2l-2.5 5"/><path d="M13.2 17.8c1.3 1 3.5 1.2 5.1.2"/></symbol>
+  <symbol id="o-lantern" viewBox="0 0 24 24"><path d="M8.2 7.4h7.6l1.3 2.4a6.2 6.2 0 0 1 0 4.4l-1.3 2.4H8.2l-1.3-2.4a6.2 6.2 0 0 1 0-4.4z"/><path d="M9.6 7.4V5.6h4.8v1.8M9.6 16.6v1.8h4.8v-1.8"/><path d="M12 9.8c1 1 1 2.1 0 2.9-1-.8-1-1.9 0-2.9z"/></symbol>
+</svg>
+
+<main class="stage">
+  <canvas id="scene" tabindex="0" role="img" aria-roledescription="互动圣诞树"
+    aria-label="雪夜里的一棵圣诞树，缠着彩灯，挂着装饰，树顶是星星。拖动或按方向键可以转动视角，滚轮、双指或加减号可以缩放。选中画面后按回车或空格，选好的东西会落在画面正中。"></canvas>
+</main>
+
+<header class="masthead">
+  <p class="masthead__eyebrow" id="countdown">圣诞节</p>
+  <h1 class="masthead__title">圣诞快乐</h1>
+  <p class="masthead__latin" lang="en">Merry Christmas</p>
+  <p class="hint" id="hint">拖动转一转 · 滚轮拉近拉远 · 点树身挂装饰</p>
+  <button type="button" class="playing" id="btn-skip" title="换一首" aria-label="换一首" hidden>
+    <span class="playing__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="playing__name" id="playing-name"></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+  </button>
+</header>
+
+<div class="scrim" aria-hidden="true"></div>
+
+<nav class="rail" id="rail" aria-label="圣诞树操作">
+  <span class="sr-only" id="cap-hang">挂到树上的装饰</span>
+  <span class="sr-only" id="cap-place">摆到雪地上的东西</span>
+  <span class="sr-only" id="cap-theme">灯色</span>
+
+  <!-- 宽一些的窗口：左列是挂饰，右列从上到下是摆件、灯色和操作。 -->
+  <div class="rail__full">
+    <div class="rail__caps" aria-hidden="true"><span>挂树上</span><span>放雪地</span></div>
+    <div class="rail__body">
+      <div class="rail__col" id="rail-hang" role="group" aria-labelledby="cap-hang"></div>
+      <div class="rail__col">
+        <div class="rail__set" id="rail-place" role="group" aria-labelledby="cap-place"></div>
+        <div class="rail__set rail__set--padded" id="rail-theme" role="group" aria-labelledby="cap-theme"><span class="rail__cap" aria-hidden="true">灯色</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 窄一些的窗口：只留当前选中的挂饰和灯色，点开再挑；下面是操作。 -->
+  <div class="rail__mini">
+    <button type="button" class="pick" id="btn-mini-item" aria-label="选择要添加的东西" aria-haspopup="dialog" aria-expanded="false" aria-controls="sheet-items" title="选择要添加的东西">
+      <svg class="icon" aria-hidden="true"><use id="mini-item-icon" href="#o-bauble"/></svg>
+    </button>
+    <button type="button" class="pick" id="btn-mini-theme" aria-label="选择灯色" aria-haspopup="dialog" aria-expanded="false" aria-controls="sheet-themes" title="灯色">
+      <span class="swatch" id="mini-theme-swatch" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="rail__set rail__actions" id="rail-actions" role="group" aria-label="操作">
+    <button type="button" class="act" id="btn-music" aria-pressed="false" aria-label="音乐" title="音乐"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg></button>
+    <button type="button" class="act" id="btn-rotate" aria-pressed="false" aria-label="自动旋转" title="自动旋转"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg></button>
+    <button type="button" class="act" id="btn-save" aria-label="保存图片" title="保存图片"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg></button>
+    <button type="button" class="act" id="btn-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-more" aria-label="更多设置" title="更多设置"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+  </div>
+</nav>
+
+<section class="sheet sheet--menu" id="sheet-items" role="dialog" aria-label="选择要添加的东西" hidden>
+  <p class="sheet__cap">挂树上</p>
+  <div class="tiles" id="sheet-hang"></div>
+  <p class="sheet__cap">放雪地上</p>
+  <div class="tiles" id="sheet-place"></div>
+</section>
+
+<section class="sheet sheet--menu" id="sheet-themes" role="dialog" aria-labelledby="cap-theme" hidden>
+  <p class="sheet__cap">灯色</p>
+  <div class="tiles tiles--themes" id="sheet-theme-list"></div>
+</section>
+
+<section class="sheet sheet--settings" id="panel-more" role="dialog" aria-labelledby="panel-more-title" hidden>
+  <div class="panel__head">
+    <h2 class="panel__title" id="panel-more-title">更多设置</h2>
+    <button type="button" class="act" id="btn-close-more" aria-label="关闭更多设置"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="设置分类">
+    <button type="button" class="tab" id="tab-lights" role="tab" aria-selected="true" aria-controls="pane-lights" tabindex="0">灯光</button>
+    <button type="button" class="tab" id="tab-dress" role="tab" aria-selected="false" aria-controls="pane-dress" tabindex="-1">装扮</button>
+    <button type="button" class="tab" id="tab-scene" role="tab" aria-selected="false" aria-controls="pane-scene" tabindex="-1">场景</button>
+    <button type="button" class="tab" id="tab-sound" role="tab" aria-selected="false" aria-controls="pane-sound" tabindex="-1">声音</button>
+    <button type="button" class="tab" id="tab-view" role="tab" aria-selected="false" aria-controls="pane-view" tabindex="-1">显示</button>
+  </div>
+
+  <div class="pane" id="pane-lights" role="tabpanel" aria-labelledby="tab-lights" tabindex="0">
+    <div class="field">
+      <span class="field__label" id="label-theme-panel">灯色</span>
+      <div class="choices" role="group" aria-labelledby="label-theme-panel" id="choice-themes"></div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-mode">灯效</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-mode">
+        <button type="button" class="segment__item" data-light-mode="steady" aria-pressed="false">常亮</button>
+        <button type="button" class="segment__item" data-light-mode="breathe" aria-pressed="false">呼吸</button>
+        <button type="button" class="segment__item" data-light-mode="twinkle" aria-pressed="true">闪烁</button>
+        <button type="button" class="segment__item" data-light-mode="chase" aria-pressed="false">流水</button>
+        <button type="button" class="segment__item" data-light-mode="alternate" aria-pressed="false">交替</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-density">灯泡</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-density">
+        <button type="button" class="segment__item" data-density="sparse" aria-pressed="false">稀疏</button>
+        <button type="button" class="segment__item" data-density="normal" aria-pressed="true">适中</button>
+        <button type="button" class="segment__item" data-density="dense" aria-pressed="false">密集</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="range-glow">光晕</label>
+      <input type="range" id="range-glow" min="0" max="100" step="1" value="55" data-range="glow">
+      <output class="field__value" id="value-glow" for="range-glow">55%</output>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-garland">彩带</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-garland">
+        <button type="button" class="segment__item" data-garland="none" aria-pressed="false">不挂</button>
+        <button type="button" class="segment__item" data-garland="gold" aria-pressed="true">金色</button>
+        <button type="button" class="segment__item" data-garland="silver" aria-pressed="false">银色</button>
+        <button type="button" class="segment__item" data-garland="red" aria-pressed="false">红色</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-dress" role="tabpanel" aria-labelledby="tab-dress" tabindex="0" hidden>
+    <div class="field">
+      <span class="field__label" id="label-topper">树顶</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-topper">
+        <button type="button" class="segment__item" data-topper="star" aria-pressed="true">星星</button>
+        <button type="button" class="segment__item" data-topper="snowflake" aria-pressed="false">雪花</button>
+        <button type="button" class="segment__item" data-topper="bow" aria-pressed="false">蝴蝶结</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-dressing">装饰</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-dressing">
+        <button type="button" class="segment__item" data-dressing="sparse" aria-pressed="false">稀疏</button>
+        <button type="button" class="segment__item" data-dressing="medium" aria-pressed="false">中等</button>
+        <button type="button" class="segment__item" data-dressing="dense" aria-pressed="true">密集</button>
+      </div>
+      <p class="field__hint" id="hint-dressing">换一档，树上的装饰和地上的摆件会整套换掉。</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="range-gifts">礼物</label>
+      <input type="range" id="range-gifts" min="0" max="14" step="1" value="6" data-range="gifts">
+      <output class="field__value" id="value-gifts" for="range-gifts">6 件</output>
+    </div>
+
+    <div class="field field--actions">
+      <button type="button" class="btn" id="btn-undo"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>撤销上一件</button>
+      <button type="button" class="btn btn--quiet" id="btn-reset">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-scene" role="tabpanel" aria-labelledby="tab-scene" tabindex="0" hidden>
+    <div class="field">
+      <span class="field__label" id="label-scene">夜色</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-scene">
+        <button type="button" class="segment__item" data-scene="night" aria-pressed="true">雪夜</button>
+        <button type="button" class="segment__item" data-scene="aurora" aria-pressed="false">极光</button>
+        <button type="button" class="segment__item" data-scene="dusk" aria-pressed="false">暮色</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="range-snow">雪量</label>
+      <input type="range" id="range-snow" min="0" max="100" step="1" value="55" data-range="snow">
+      <output class="field__value" id="value-snow" for="range-snow">55%</output>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-wind">风</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-wind">
+        <button type="button" class="segment__item" data-wind="calm" aria-pressed="false">无风</button>
+        <button type="button" class="segment__item" data-wind="breeze" aria-pressed="true">微风</button>
+        <button type="button" class="segment__item" data-wind="gusty" aria-pressed="false">大风</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-props">树下</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-props" id="segment-props"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-sound" role="tabpanel" aria-labelledby="tab-sound" tabindex="0" hidden>
+    <div class="field">
+      <label class="field__label" for="select-song">曲目</label>
+      <select class="select" id="select-song" data-song></select>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="range-volume">音量</label>
+      <input type="range" id="range-volume" min="0" max="100" step="1" value="70" data-range="volume">
+      <output class="field__value" id="value-volume" for="range-volume">70%</output>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-ambience">风声</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-ambience">
+        <button type="button" class="segment__item" data-ambience="true" aria-pressed="true">开</button>
+        <button type="button" class="segment__item" data-ambience="false" aria-pressed="false">关</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-sfx">挂饰音效</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-sfx">
+        <button type="button" class="segment__item" data-sfx="true" aria-pressed="true">开</button>
+        <button type="button" class="segment__item" data-sfx="false" aria-pressed="false">关</button>
+      </div>
+    </div>
+    <p class="field__hint">打开页面音乐就会放起来，十一首随机轮着换，不会连着重复。不想听就点操作栏上的音符关掉；点标题下面的歌名，马上换一首。</p>
+  </div>
+
+  <div class="pane" id="pane-view" role="tabpanel" aria-labelledby="tab-view" tabindex="0" hidden>
+    <p class="notice" id="notice-motion" hidden>系统关闭了“动画效果”，所以自动旋转和风吹摆动是暂停的，只留下慢慢飘的雪和一明一暗的灯。想让它动起来，可以在系统设置里打开动画（Windows 在：设置 › 辅助功能 › 视觉效果 › 动画效果），打开后这里会自动恢复。</p>
+    <div class="field">
+      <span class="field__label" id="label-motion">动效</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-motion">
+        <button type="button" class="segment__item" data-motion="false" aria-pressed="true">播放</button>
+        <button type="button" class="segment__item" data-motion="true" aria-pressed="false">暂停</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-rotate">自动旋转</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-rotate">
+        <button type="button" class="segment__item" data-auto-rotate="false" aria-pressed="true">关</button>
+        <button type="button" class="segment__item" data-auto-rotate="true" aria-pressed="false">开</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-full">显示</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-full">
+        <button type="button" class="segment__item" data-full="false" aria-pressed="true">窗口</button>
+        <button type="button" class="segment__item" data-full="true" aria-pressed="false">全屏</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="label-quality">画质</span>
+      <div class="segment segment--quiet" role="group" aria-labelledby="label-quality">
+        <button type="button" class="segment__item" data-quality="auto" aria-pressed="true">自动</button>
+        <button type="button" class="segment__item" data-quality="high" aria-pressed="false">清晰</button>
+        <button type="button" class="segment__item" data-quality="low" aria-pressed="false">流畅</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn--wide" id="btn-hide-ui"><svg class="icon" aria-hidden="true"><use href="#i-hide"/></svg>隐藏界面，只看画面</button>
+  </div>
+
+  <details class="help">
+    <summary class="help__title">怎么玩</summary>
+    <ul class="help__list">
+      <li>拖动画面或用方向键转动视角，滚轮、双指或加减号缩放。</li>
+      <li>右边一栏选一件挂饰，再点树身，它就挂在那里。</li>
+      <li>“放雪地”里的礼物盒、小雪人和小圣诞树，点一下雪地就能摆上去。</li>
+      <li>选许愿灯再点一下画面，就有一盏灯从雪地上飘起来。</li>
+      <li>点一下挂饰或摆件，它会晃一晃。选“心愿卡”写一句话，再点树身挂上去。</li>
+      <li>用键盘时，选中画面后按回车或空格，东西会落在画面正中。</li>
+      <li>隐藏界面后，按 H 键或点右上角的按钮可以找回来。</li>
+      <li>选“照片”能把图片挂到树上，把图片拖到画面上也会自动挂好。</li>
+      <li>左下角能进“小屋”看看，也可以打开摄像头手势。</li>
+    </ul>
+  </details>
+
+  <div class="panel__foot">
+    <button type="button" class="about-link" id="btn-about" aria-haspopup="dialog">关于这件作品<span class="about-link__version" data-version></span></button>
+  </div>
+</section>
+
+<section class="sheet sheet--wish" id="panel-wish" role="dialog" aria-labelledby="panel-wish-title" hidden>
+  <label class="field__label" id="panel-wish-title" for="input-wish">写下一个心愿</label>
+  <div class="wish-row">
+    <input type="text" id="input-wish" class="input" maxlength="12" autocomplete="off" placeholder="最多 12 个字" aria-describedby="wish-hint">
+    <button type="button" class="btn btn--primary" id="btn-wish">写好了</button>
+  </div>
+  <p class="field__hint" id="wish-hint">写好后点树身，心愿卡就会挂在那里。</p>
+</section>
+
+<section class="sheet sheet--tool" id="panel-photo" role="dialog" aria-labelledby="panel-photo-title" hidden>
+  <div class="panel__head">
+    <h2 class="panel__title" id="panel-photo-title">把照片挂到树上</h2>
+    <button type="button" class="act" id="btn-close-photo" aria-label="关闭照片面板"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <!-- 点这块区域就会打开选图的窗口；也可以不经过这里，直接把图片拖到画面上。 -->
+  <label class="drop" id="photo-drop">
+    <input type="file" id="file-photo" accept="image/*" multiple hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+    <span id="photo-drop-text">点这里选照片，或者把图片拖到画面上</span>
+  </label>
+  <div class="thumbs" id="photo-thumbs" role="group" aria-label="已选的照片"></div>
+  <div class="field field--actions">
+    <button type="button" class="btn" id="btn-photo-hang-all" hidden>没挂上的都挂到树上</button>
+    <button type="button" class="btn btn--quiet" id="btn-photo-clear" hidden>全部取下</button>
+  </div>
+  <p class="field__hint">照片会缩小后存在这台设备的浏览器里，不会上传。点一下下面的缩略图选中它，再点树身，它就挂在那里；一次选多张会自动挂上去。</p>
+</section>
+
+<section class="sheet sheet--tool" id="panel-gesture" role="dialog" aria-labelledby="panel-gesture-title" hidden>
+  <div class="panel__head">
+    <h2 class="panel__title" id="panel-gesture-title">摄像头手势</h2>
+    <button type="button" class="act" id="btn-close-gesture" aria-label="关闭手势面板"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="field">
+    <span class="field__label" id="label-camera">摄像头</span>
+    <div class="segment segment--quiet" role="group" aria-labelledby="label-camera">
+      <button type="button" class="segment__item" data-camera="off" aria-pressed="true">关</button>
+      <button type="button" class="segment__item" data-camera="on" aria-pressed="false">开</button>
+    </div>
+  </div>
+  <p class="field__hint" id="gesture-reason"></p>
+  <!-- 摄像头的画面只送去识别，页面上任何地方都不显示它。下面这一行只显示识别到的状态。 -->
+  <video id="camera" muted playsinline hidden></video>
+  <div class="camera-box" id="camera-box" hidden>
+    <span class="ring" id="gesture-ring" aria-hidden="true"><i></i></span>
+    <span id="gesture-status" role="status">正在准备</span>
+  </div>
+  <!-- 支持的手势只有下面这些。 -->
+  <ul class="gestures">
+    <li data-gesture="fist"><svg class="icon" aria-hidden="true"><use href="#g-fist"/></svg><span><b>握拳</b>散开的圣诞树合拢，恢复原样；握住不放一秒钟，进入展示（界面全部收起，只留下画面）</span></li>
+    <li data-gesture="open"><svg class="icon" aria-hidden="true"><use href="#g-open"/></svg><span><b>张开手掌</b>圣诞树散成一片，悬浮在空中慢慢转</span></li>
+    <li data-gesture="ok"><svg class="icon" aria-hidden="true"><use href="#g-ok"/></svg><span><b>OK</b>显示一句祝福</span></li>
+  </ul>
+  <button type="button" class="btn btn--wide" id="btn-present"><svg class="icon" aria-hidden="true"><use href="#i-hide"/></svg>现在就进入展示</button>
+  <p class="field__hint">做手势时对着摄像头举起手，让整只手连着手腕都在摄像头的画面里；手贴着画面边缘时会在这里提醒。<br>退出展示：按 Esc 或 H 键，或者点右上角的按钮。浏览器只允许在点过页面以后进入全屏，所以想用整个屏幕时，可以先点上面这个按钮再用手势。<br>摄像头的画面只在这台设备上识别，页面上不显示它，不会保存，也不会上传。页面一打开时摄像头是关着的。</p>
+</section>
+
+<div class="modal" id="modal-about" hidden>
+  <div class="modal__backdrop" data-close-about></div>
+  <section class="modal__card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal__head">
+      <h2 class="modal__title" id="about-title">关于这件作品</h2>
+      <button type="button" class="act" id="btn-close-about" aria-label="关闭关于页面"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal__body" id="about-body" tabindex="0" role="document" aria-label="关于这件作品的内容"></div>
+  </section>
+</div>
+
+<!-- 左下角：在树下和小屋之间切换，以及打开摄像头手势。 -->
+<div class="places" id="places" role="group" aria-label="去哪里看看">
+  <button type="button" class="place" data-place="tree" aria-pressed="true" title="树下"><svg class="icon" aria-hidden="true"><use href="#i-tree"/></svg><span>树下</span></button>
+  <button type="button" class="place" data-place="house" aria-pressed="false" title="小屋"><svg class="icon" aria-hidden="true"><use href="#i-house"/></svg><span>小屋</span></button>
+  <button type="button" class="place place--tool" id="btn-gesture" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-gesture" title="摄像头手势"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>手势</span></button>
+</div>
+
+<!-- 在小屋里时显示找到了多少彩蛋，找不到时可以要一条提示。 -->
+<div class="hunt" id="hunt" hidden>
+  <span id="hunt-count">彩蛋 0 / 48</span>
+  <button type="button" class="btn btn--quiet" id="btn-hunt-hint"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg>给点提示</button>
+  <button type="button" class="btn btn--quiet" id="btn-hunt-reset" hidden>重新找</button>
+</div>
+
+<!-- 做 OK 手势时浮现的一句话。 -->
+<div class="blessing" id="blessing" hidden><p class="blessing__text" id="blessing-text"></p></div>
+
+<!-- 看照片的大图。 -->
+<div class="lightbox" id="lightbox" hidden>
+  <figure class="lightbox__card" role="dialog" aria-modal="true" aria-label="照片">
+    <img id="lightbox-img" alt="">
+    <div class="lightbox__row"><button type="button" class="btn btn--quiet" id="btn-photo-remove"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>从树上取下</button><button type="button" class="btn" id="btn-close-lightbox">关闭</button></div>
+  </figure>
+</div>
+
+<!-- 拖着图片经过画面时出现提示；切换场景时用一层遮罩把画面盖住。 -->
+<div class="drop-veil" id="drop-veil" hidden><p>松手，把照片挂到树上</p></div>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<button type="button" class="act act--reveal" id="btn-show-ui" aria-label="显示界面" title="显示界面（H 键）" hidden><svg class="icon" aria-hidden="true"><use href="#i-show"/></svg></button>
+
+<p class="toast is-hidden" id="toast" role="status" aria-live="polite"></p>
+
+<div class="fallback" id="fallback" hidden>
+  <p class="fallback__title">这台设备暂时无法显示三维画面</p>
+  <p class="fallback__text">请换用较新的 Chrome、Edge、Safari 或 Firefox 打开这个文件，并确认浏览器没有关闭硬件加速。</p>
+  <!-- 许可全文在关于页面里，所以画不出三维画面时也要留一个入口。平时由脚本把它藏起来。 -->
+  <button type="button" class="btn btn--wide" id="btn-about-fallback" aria-haspopup="dialog" hidden>关于这件作品</button>
+</div>
+
+<noscript>
+  <p class="fallback__text noscript-hint">这个页面需要启用 JavaScript 才能显示圣诞树。</p>
+</noscript>
+
+<!--INLINE:SCRIPT-->
+</body>
+</html>
