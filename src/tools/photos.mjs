@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const version = (await import(pathToFileURL(path.join(here, '..', 'src', 'version.js')).href)).VERSION;
 // 默认检查「release」里的成品；设置环境变量 XMAS_HTML 可以改成别的文件（比如排查问题时生成的调试版）。
-const url = pathToFileURL(process.env.XMAS_HTML || path.resolve(here, '..', '..', 'release', `圣诞树 ${version}.html`)).href;
+const url = pathToFileURL(process.env.XMAS_HTML || path.resolve(here, '..', '..', 'release', `xmastree-${version}.html`)).href;
 const shots = path.join(os.tmpdir(), 'xmastree-build', 'v5', 'shots');
 const files = path.join(os.tmpdir(), 'xmastree-build', 'v5', 'photos');
 fs.mkdirSync(shots, { recursive: true });

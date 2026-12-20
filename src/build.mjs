@@ -1,13 +1,13 @@
 // 构建脚本：把 src/ 下的样式与脚本（含 Three.js）打包并内联，生成一个可离线双击打开的 HTML。
 // 用法：node build.mjs [输出文件路径]
-//   不传输出路径时，写到工作区的「release/圣诞树 <版本号>.html」。
+//   不传输出路径时，写到工作区的「release/xmastree-<版本号>.html」。
 //   源码目录默认是本脚本旁的 src/，可用环境变量 XMAS_SRC 改成别的目录。
 //   依赖（three、esbuild、@mediapipe/tasks-vision）默认就在本脚本旁的 deps/ 里，
 //   也可以用环境变量 XMAS_DEPS 指到别的目录。全部用相对路径，不依赖全局安装的任何东西。
 //
 // 一共生成两个文件，要放在一起：
-//   圣诞树 <版本号>.html          网页本身，双击就能打开。
-//   圣诞树 <版本号> 手势模型.js    手势识别用的引擎和模型。只有打开摄像头手势时网页才会去读它；
+//   xmastree-<版本号>.html                 网页本身，双击就能打开。
+//   xmastree-<版本号>-gesture-model.js     手势识别用的引擎和模型。只有打开摄像头手势时网页才会去读它；
 //                                 它不在旁边时，其余功能照常使用，只是不能用手势。
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,10 +22,10 @@ const depsDir = process.env.XMAS_DEPS ? path.resolve(process.env.XMAS_DEPS) : pa
 const nodeModules = path.join(depsDir, 'node_modules');
 const srcDir = process.env.XMAS_SRC ? path.resolve(process.env.XMAS_SRC) : path.join(here, 'src');
 const { VERSION, AUTHOR, LICENSE_YEAR } = await import(pathToFileURL(path.join(srcDir, 'version.js')).href);
-let outPath = process.argv[2] || path.resolve(here, '..', 'release', `圣诞树 ${VERSION}.html`);
-if (debug) outPath = path.join(os.tmpdir(), 'xmastree-build', 'debug', `圣诞树 ${VERSION}.html`);
+let outPath = process.argv[2] || path.resolve(here, '..', 'release', `xmastree-${VERSION}.html`);
+if (debug) outPath = path.join(os.tmpdir(), 'xmastree-build', 'debug', `xmastree-${VERSION}.html`);
 // 模型文件跟着网页放：调试版在自己的目录里找它，不是去 release 里找（调试版不生成它，见最后）。
-const modelPath = path.join(path.dirname(outPath), `圣诞树 ${VERSION} 手势模型.js`);
+const modelPath = path.join(path.dirname(outPath), `xmastree-${VERSION}-gesture-model.js`);
 
 const esbuild = await import(pathToFileURL(path.join(nodeModules, 'esbuild', 'lib', 'main.js')).href);
 // 排查问题时可以生成不压缩、带源码映射的版本：设置环境变量 XMAS_DEBUG=1。这样浏览器里报错时能看到是源码的哪一行。
@@ -80,7 +80,7 @@ const parts = {
   model: pack(await readFile(path.join(depsDir, 'models', 'hand_landmarker.task'))),
 };
 const modelFile = [
-  `// 圣诞树 ${VERSION} 的手势识别模型。由 build.mjs 生成，不要手改，要和「圣诞树 ${VERSION}.html」放在同一个文件夹里。`,
+  `// xmastree ${VERSION} 的手势识别模型。由 build.mjs 生成，不要手改，要和「xmastree-${VERSION}.html」放在同一个文件夹里。`,
   '// 里面是 MediaPipe Tasks Vision 的识别引擎（版权所有 2023 Google LLC，Apache 许可证 2.0）',
   '// 和 MediaPipe 手部关键点模型（来源：https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker，Apache 许可证 2.0）。',
   `window.XMAS_HAND_MODEL = ${JSON.stringify(parts)};`,
@@ -93,7 +93,7 @@ if (!debug) await writeFile(modelPath, modelFile, 'utf8');
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 console.log(`已生成 ${outPath}`);
 console.log(`总体积 ${kb(Buffer.byteLength(html))}（脚本 ${kb(Buffer.byteLength(js))}，样式 ${kb(Buffer.byteLength(css))}）`);
-if (debug) console.log(`调试版不生成手势模型文件；要用手势时，把 release 目录里的「圣诞树 ${VERSION} 手势模型.js」复制到调试版旁边`);
+if (debug) console.log(`调试版不生成手势模型文件；要用手势时，把 release 目录里的「xmastree-${VERSION}-gesture-model.js」复制到调试版旁边`);
 else {
   console.log(`已生成 ${modelPath}`);
   console.log(`手势模型 ${(Buffer.byteLength(modelFile) / 1048576).toFixed(1)} MB`);

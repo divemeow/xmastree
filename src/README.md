@@ -1,8 +1,8 @@
-# 圣诞树网页 · 源码（V1.0.0）
+# 圣诞树网页 · 源码（V1.0.1）
 
-成品是一个离线的网页：`release/圣诞树 V1.0.0.html`（约 1.2 MB；从 GitHub Releases 的 `xmastree-V1.0.0.zip` 里解压，或在本地构建生成），双击就能打开，不联网。
+成品是一个离线的网页：`release/xmastree-V1.0.1.html`（约 1.2 MB；从 GitHub Releases 的 `xmastree-V1.0.1.zip` 里解压，或在本地构建生成），双击就能打开，不联网。
 
-旁边还有一个配套文件 `release/圣诞树 V1.0.0 手势模型.js`（约 11.1 MB）。只有“摄像头手势”功能要用它。两个文件放在一起，功能就是完整的；只带走网页本身也能用，只是不能用手势。
+旁边还有一个配套文件 `release/xmastree-V1.0.1-gesture-model.js`（约 11.1 MB）。只有“摄像头手势”功能要用它。两个文件放在一起，功能就是完整的；只带走网页本身也能用，只是不能用手势。
 
 这一版是第一个版本，以 MIT 许可证或 Apache 许可证 2.0 任选其一发布。
 
@@ -12,7 +12,7 @@
 
 ## 许可
 
-作者：潜水喵喵鱼。本作品以 MIT 许可证或 Apache 许可证 2.0 任选其一发布（SPDX: MIT OR Apache-2.0），全文见仓库根目录（本目录的上一级）的 `LICENSE-MIT` 和 `LICENSE-APACHE`。
+作者：DiveMeow。本作品以 MIT 许可证或 Apache 许可证 2.0 任选其一发布（SPDX: MIT OR Apache-2.0），全文见仓库根目录（本目录的上一级）的 `LICENSE-MIT` 和 `LICENSE-APACHE`。
 
 成品里打包了 Three.js（MIT 许可证），配套文件里带有 MediaPipe 的识别引擎和手部关键点模型（Apache 许可证 2.0）。发布时要保留它们的许可声明，原文见 `THIRD-PARTY-NOTICES.md`；成品的“关于这件作品”页面和文件开头的声明里也都带着。
 
@@ -27,7 +27,7 @@ AI 生成的代码与文档均经维护者审阅，并通过项目内的检查�
 
 ## 使用
 
-1. 在文件夹里双击 `圣诞树 V1.0.0.html`（本地构建的在 `release/` 里），会用默认浏览器打开。推荐新版的 Chrome 或 Edge。
+1. 在文件夹里双击 `xmastree-V1.0.1.html`（本地构建的在 `release/` 里），会用默认浏览器打开。推荐新版的 Chrome 或 Edge。
 2. 想用手势：点左下角的“手势”，再点“开”。浏览器会询问是否允许使用摄像头，选“允许”。第一次启动识别要等四到六秒，这期间面板上显示“正在加载手势识别”。
 3. 把网页发给别人时，把两个文件一起发，并告诉对方放在同一个文件夹里。
 
@@ -65,7 +65,7 @@ AI 生成的代码与文档均经维护者审阅，并通过项目内的检查�
    node build.mjs
    ```
 
-   结果写到工作区的 `release/` 下：`圣诞树 V1.0.0.html` 和 `圣诞树 V1.0.0 手势模型.js`（文件名里的版本号取自 `src/version.js`）。`release/` 不进 Git，发布时把这两个文件上传到 GitHub Releases。
+   结果写到工作区的 `release/` 下：`xmastree-V1.0.1.html` 和 `xmastree-V1.0.1-gesture-model.js`（文件名里的版本号取自 `src/version.js`）。`release/` 不进 Git，发布时把这两个文件上传到 GitHub Releases。
 
 排查问题时可以生成不压缩、带源码映射的版本：`XMAS_DEBUG=1 node build.mjs`。它放在系统临时目录下的 `xmastree-build\debug` 里，不覆盖成品，浏览器里报错时能直接看到是源码的哪一行。这个版本不生成配套的手势模型文件，要用手势时从 `release/` 里复制一份放到调试版旁边。
 

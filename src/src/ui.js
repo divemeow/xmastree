@@ -666,12 +666,12 @@ export function createUI({ state, actions }) {
   // ---------- 入场：标题和操作栏依次出现，提示在入场结束后出现 ----------
   // 用网页动画接口来做，为的是用户一有操作，就能把还没放完的部分迅速收尾，而不是硬跳到结尾。
   let entrance = [];
-  // 一个元素从透明、略微偏移的位置浮现出来。
-  function rise(element, delay, shift) {
-    const animation = element.animate(
-      [{ opacity: 0, translate: shift }, { opacity: 1, translate: '0 0' }],
-      { duration: 640, delay: delay * 1000, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' },
-    );
+  // 一个元素从透明、略微偏移的位置浮现出来；blur 大于 0 时，一开始还带一点模糊，亮起来的同时渐渐变清楚。
+  function rise(element, delay, shift, blur = 0) {
+    const frames = blur > 0
+      ? [{ opacity: 0, translate: shift, filter: `blur(${blur}px)` }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }]
+      : [{ opacity: 0, translate: shift }, { opacity: 1, translate: '0 0' }];
+    const animation = element.animate(frames, { duration: 640, delay: delay * 1000, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'both' });
     // 放完后撤掉动画，元素回到样式表里的样子；这样“收起提示”之类的规则不会被动画压住。
     animation.finished.then(() => animation.cancel()).catch(() => {});
     return animation;
@@ -688,8 +688,8 @@ export function createUI({ state, actions }) {
     }
     entrance = [
       rise($('#countdown'), INTRO.title, '0 6px'),
-      rise($('.masthead__title'), INTRO.title + 0.14, '0 12px'),
-      rise($('.masthead__latin'), INTRO.title + 0.28, '0 8px'),
+      rise($('.masthead__title'), INTRO.title + 0.14, '0 12px', 10),
+      rise($('.masthead__latin'), INTRO.title + 0.28, '0 8px', 6),
       // 操作栏平时靠位移居中，这里的入场位移用的是另一条属性，不会把它顶掉。
       rise(rail, INTRO.rail, '14px 0'),
     ];

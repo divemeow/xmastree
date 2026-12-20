@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const version = (await import(pathToFileURL(path.join(here, '..', 'src', 'version.js')).href)).VERSION;
-const file = path.resolve(here, '..', '..', 'release', `圣诞树 ${version}.html`);
+const file = path.resolve(here, '..', '..', 'release', `xmastree-${version}.html`);
 const url = pathToFileURL(file).href;
 
 // 要量的文字，以及它所在的面板（没有面板的直接浮在画面上）。

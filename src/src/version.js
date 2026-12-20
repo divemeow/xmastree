@@ -1,6 +1,6 @@
 // 版本信息。关于页面、设置面板和构建时写进成品开头的版权声明都从这里读取。
-export const VERSION = 'V1.0.0';
-export const AUTHOR = '潜水喵喵鱼';
+export const VERSION = 'V1.0.1';
+export const AUTHOR = 'DiveMeow';
 export const RELEASE_DATE = '2026-12-20';
 export const LICENSE_NAME = 'MIT 或 Apache-2.0（任选其一）';
 export const LICENSE_YEAR = '2026';

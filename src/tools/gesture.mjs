@@ -18,10 +18,10 @@ const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const version = (await import(pathToFileURL(path.join(here, '..', 'src', 'version.js')).href)).VERSION;
-const product = path.resolve(here, '..', '..', 'release', `圣诞树 ${version}.html`);
+const product = path.resolve(here, '..', '..', 'release', `xmastree-${version}.html`);
 // 默认检查「release」里的成品；设置环境变量 XMAS_HTML 可以改成别的文件。
 const url = process.env.XMAS_HTML || pathToFileURL(product).href;
-const model = path.resolve(here, '..', '..', 'release', `圣诞树 ${version} 手势模型.js`);
+const model = path.resolve(here, '..', '..', 'release', `xmastree-${version}-gesture-model.js`);
 const shots = path.join(os.tmpdir(), 'xmastree-build', 'v5', 'shots');
 const frames = path.join(os.tmpdir(), 'xmastree-build', 'hand');
 fs.mkdirSync(shots, { recursive: true });
@@ -307,7 +307,7 @@ async function run() {
     await page.click('[data-camera="on"]');
     await wait(2500);
     const state = await page.evaluate(() => ({ running: window.__xmastree.gesture.running, reason: document.getElementById('gesture-reason').textContent }));
-    record('手势模型文件不在旁边时：说明需要哪一个文件，不打开摄像头', !state.running && state.reason.includes(`圣诞树 ${version} 手势模型.js`), `说明“${state.reason}”`);
+    record('手势模型文件不在旁边时：说明需要哪一个文件，不打开摄像头', !state.running && state.reason.includes(`xmastree-${version}-gesture-model.js`), `说明“${state.reason}”`);
     record('这时其余功能照常', await page.evaluate(async () => {
       window.__xmastree.state.set('ornament', 'bauble');
       return window.__xmastree.stats().ornaments === 84;

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const version = (await import(pathToFileURL(path.join(here, '..', 'src', 'version.js')).href)).VERSION;
-const file = path.resolve(here, '..', '..', 'release', `圣诞树 ${version}.html`);
+const file = path.resolve(here, '..', '..', 'release', `xmastree-${version}.html`);
 const url = pathToFileURL(file).href;
 const out = path.join(os.tmpdir(), 'xmastree-build', 'v5', 'shots');
 fs.mkdirSync(out, { recursive: true });
@@ -35,6 +35,7 @@ const view = (tab) => tab.evaluate(() => {
     rail: opacity('#rail'),
     hint: opacity('#hint'),
     marker: document.documentElement.getAttribute('data-intro'),
+    scatter: Math.round(window.__xmastree.scatter() * 100) / 100,
     music: document.getElementById('btn-music').getAttribute('aria-pressed'),
     song: document.getElementById('playing-name').textContent,
     pill: !document.getElementById('btn-skip').hidden,
@@ -92,7 +93,8 @@ const BLOCKED = () => {
     const after = await view(tab);
     record('入场进行中：标题和操作栏从透明开始出现', early.marker === 'play' && early.title === 0 && early.rail === 0 && early.intro !== null && early.intro < 0.6, JSON.stringify(early));
     record('入场刚开始时操作提示不显示，也不会闪一下', early.hint === 0 && hintLater === 0, `0.25 秒时 ${early.hint}，0.75 秒时 ${hintLater}`);
-    record('入场途中镜头由远及近，标题在 0.9 秒后、操作栏在 1.3 秒后出现', early.distance > end.distance + 0.5 && mid.distance < early.distance && mid.title > 0.5 && mid.rail > 0.5, `镜头距离 ${early.distance} → ${mid.distance} → ${end.distance}；中途标题 ${mid.title}，操作栏 ${mid.rail}`);
+    record('入场开头圣诞树是散开的一团星尘，聚拢成树以后才回到原位', early.scatter > 0.8 && mid.scatter === 0 && end.scatter === 0, `散开的程度：0.25 秒时 ${early.scatter}，中途 ${mid.scatter}，结束 ${end.scatter}`);
+    record('入场途中镜头由远及近，标题在 1.4 秒后、操作栏在 1.78 秒后出现', early.distance > end.distance + 0.5 && mid.distance < early.distance && mid.title > 0.5 && mid.rail > 0.5, `镜头距离 ${early.distance} → ${mid.distance} → ${end.distance}；中途标题 ${mid.title}，操作栏 ${mid.rail}`);
     record('入场结束后镜头回到平时的取景，标题和操作栏完全显示', end.marker === null && end.title === 1 && end.rail === 1, JSON.stringify(end));
     record('入场结束后操作提示出现', after.hint === 1, `提示透明度 ${after.hint}，通知“${after.toast}”`);
     record('入场结束时音乐自动开始：按钮显示开着，左上角出现曲名，不弹通知', end.music === 'true' && end.pill && end.song.length > 0 && end.toast === '', JSON.stringify(end));

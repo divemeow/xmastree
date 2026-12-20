@@ -1,7 +1,7 @@
 // 手势识别的调度：打开摄像头，按需加载旁边的模型文件，在后台线程里识别手上的关键点。
 //
 // 手势识别要用的东西有三样，体积一共十几 MB，所以不放进网页，而是放在网页旁边的
-// 「圣诞树 <版本号> 手势模型.js」里。只有打开摄像头手势时才去读它；它不在时，其余功能照常使用。
+// 「xmastree-<版本号>-gesture-model.js」里。只有打开摄像头手势时才去读它；它不在时，其余功能照常使用。
 //
 // 为什么这样加载：
 //   - 网页直接双击打开时，用 fetch 读旁边的文件会被浏览器拦下，用 <script> 标签加载则可以。
@@ -26,7 +26,7 @@ const READY_TIMEOUT = 30000;
 export const CAMERA_REASONS = {
   unsupported: '这个浏览器不支持手势识别，请换用新版的 Chrome、Edge 或 Safari',
   blocked: '这个窗口不允许运行手势识别，这是它自己的安全限制。请在文件夹里双击网页文件，用 Edge 或 Chrome 打开，手势就可以用了',
-  'no-model': `没有找到旁边的“圣诞树 ${VERSION} 手势模型.js”，手势识别用不了。把它和网页放在同一个文件夹里就可以了`,
+  'no-model': `没有找到旁边的“xmastree-${VERSION}-gesture-model.js”，手势识别用不了。把它和网页放在同一个文件夹里就可以了`,
   'no-camera': '没有找到能用的摄像头。接上一个摄像头，或者看看是不是被别的程序占用了',
   denied: '摄像头的使用没有被允许。可以在浏览器地址栏旁边的权限设置里打开，再试一次',
   worker: '手势识别没有启动成功，请再试一次；还是不行的话，换用新版的浏览器',
@@ -86,7 +86,7 @@ async function loadModel() {
   if (!window.XMAS_HAND_MODEL) {
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = encodeURI(`./圣诞树 ${VERSION} 手势模型.js`);
+      script.src = encodeURI(`./xmastree-${VERSION}-gesture-model.js`);
       script.onload = resolve;
       script.onerror = () => reject(fail('no-model'));
       document.head.appendChild(script);

@@ -123,6 +123,27 @@ export function scatterInstanced(material, lit) {
   return material;
 }
 
+// 给普通网格（不是实例化网格）的材质加上打散效果：每个顶点带一个 aPieceBase 属性，
+// 记着它所属碎片原来的位置。同一块碎片的所有顶点绕着自己转，再一起飞到散开后的位置。
+// 彩带就是用它拆成一小截一小截飘出去的（见 garland.js）。
+export function scatterPieces(material) {
+  const compile = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    if (compile) compile.call(material, shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${GLSL}\nattribute vec3 aPieceBase;`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+vec3 pieceOffset;
+mat3 pieceSpin;
+scatterPiece(aPieceBase, pieceOffset, pieceSpin);
+objectNormal = pieceSpin * objectNormal;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+transformed = pieceSpin * (transformed - aPieceBase) + aPieceBase + pieceOffset;`);
+  };
+  return material;
+}
+
 const fract = (value) => value - Math.floor(value);
 // 和着色器里的 scatterHash 是同一个算法。
 function hash(x, y, z) {
@@ -163,6 +184,11 @@ export function createScatter() {
       started = performance.now();
       from = amount;
       to = target;
+    },
+    // 入场动画用：直接摆到某个散开的程度（不走过渡动画，0 是原样），让碎片聚拢成树（见 intro.js）。
+    preview(value) {
+      amount = value;
+      uniforms.uScatter.value = value;
     },
     // 画面是宽是窄决定这一片碎片往哪个方向摊开：画面窄的时候水平方向收窄、竖直方向拉长，整片都落在画面里。
     setSpread(aspect) {

@@ -49,15 +49,17 @@ function buildStar() {
   const parts = topper([body, collar], 1.4, 2.6, [0.62, 0.42, 0.16], [0.5, 0.34, 0.14]);
   return {
     ...parts,
-    update(time, dt, level) {
+    update(time, dt, level, flash = 0) {
       body.rotation.y += dt * 0.35;
       const pulse = 0.88 + 0.12 * Math.sin(time * 1.1);
-      body.material.emissiveIntensity = 1.0 * level * pulse;
-      parts.halo.material.color.setRGB(0.62 * level, 0.42 * level, 0.16 * level);
-      parts.beams.material.color.setRGB(0.5 * level, 0.34 * level, 0.14 * level);
+      // flash 是星星刚亮起的那一下闪光：本体更亮，光晕和光芒放大。
+      const shine = level * (1 + 0.8 * flash);
+      body.material.emissiveIntensity = 1.0 * shine * pulse;
+      parts.halo.material.color.setRGB(0.62 * shine, 0.42 * shine, 0.16 * shine);
+      parts.beams.material.color.setRGB(0.5 * shine, 0.34 * shine, 0.14 * shine);
       parts.beams.material.rotation = Math.sin(time * 0.15) * 0.2;
-      parts.halo.scale.setScalar(0.7 * (0.94 + 0.06 * pulse) * (0.4 + 0.6 * level));
-      parts.beams.scale.setScalar(1.6 * (0.92 + 0.08 * pulse) * (0.4 + 0.6 * level));
+      parts.halo.scale.setScalar(0.7 * (0.94 + 0.06 * pulse) * (0.4 + 0.6 * level) * (1 + 1.1 * flash));
+      parts.beams.scale.setScalar(1.6 * (0.92 + 0.08 * pulse) * (0.4 + 0.6 * level) * (1 + 0.6 * flash));
     },
   };
 }
@@ -73,14 +75,15 @@ function buildFlake() {
   const parts = topper([body, collar], 1.7, 3, [0.78, 0.96, 1.3], [0.62, 0.84, 1.12]);
   return {
     ...parts,
-    update(time, dt, level) {
+    update(time, dt, level, flash = 0) {
       body.rotation.y += dt * 0.28;
       const pulse = 0.9 + 0.1 * Math.sin(time * 0.9 + 1.5);
-      body.material.emissiveIntensity = 1.5 * level * pulse;
-      parts.halo.material.color.setRGB(0.78 * level, 0.96 * level, 1.3 * level);
-      parts.beams.material.color.setRGB(0.62 * level, 0.84 * level, 1.12 * level);
-      parts.halo.scale.setScalar(1 * (0.95 + 0.05 * pulse) * (0.4 + 0.6 * level));
-      parts.beams.scale.setScalar(2 * (0.94 + 0.06 * pulse) * (0.4 + 0.6 * level));
+      const shine = level * (1 + 0.8 * flash);
+      body.material.emissiveIntensity = 1.5 * shine * pulse;
+      parts.halo.material.color.setRGB(0.78 * shine, 0.96 * shine, 1.3 * shine);
+      parts.beams.material.color.setRGB(0.62 * shine, 0.84 * shine, 1.12 * shine);
+      parts.halo.scale.setScalar(1 * (0.95 + 0.05 * pulse) * (0.4 + 0.6 * level) * (1 + 1.1 * flash));
+      parts.beams.scale.setScalar(2 * (0.94 + 0.06 * pulse) * (0.4 + 0.6 * level) * (1 + 0.6 * flash));
     },
   };
 }
@@ -106,12 +109,13 @@ function buildBow() {
   const parts = topper(meshes, 1.3, 2.2, [1.25, 0.5, 0.5], [0.9, 0.42, 0.4]);
   return {
     ...parts,
-    update(time, dt, level) {
+    update(time, dt, level, flash = 0) {
       const pulse = 0.92 + 0.08 * Math.sin(time * 1.1);
-      parts.halo.material.color.setRGB(1.25 * level, 0.5 * level, 0.5 * level);
-      parts.beams.material.color.setRGB(0.9 * level, 0.42 * level, 0.4 * level);
-      parts.halo.scale.setScalar(0.8 * (0.95 + 0.05 * pulse) * (0.4 + 0.6 * level));
-      parts.beams.scale.setScalar(1.5 * (0.95 + 0.05 * pulse) * (0.4 + 0.6 * level));
+      const shine = level * (1 + 0.8 * flash);
+      parts.halo.material.color.setRGB(1.25 * shine, 0.5 * shine, 0.5 * shine);
+      parts.beams.material.color.setRGB(0.9 * shine, 0.42 * shine, 0.4 * shine);
+      parts.halo.scale.setScalar(0.8 * (0.95 + 0.05 * pulse) * (0.4 + 0.6 * level) * (1 + 1.1 * flash));
+      parts.beams.scale.setScalar(1.5 * (0.95 + 0.05 * pulse) * (0.4 + 0.6 * level) * (1 + 0.6 * flash));
     },
   };
 }
@@ -129,8 +133,8 @@ export function createStar() {
       kind = kinds[value] || kinds.star;
       for (const [name, parts] of Object.entries(kinds)) parts.group.visible = parts === kind;
     },
-    update(time, dt, level) {
-      kind.update(time, dt, level);
+    update(time, dt, level, flash = 0) {
+      kind.update(time, dt, level, flash);
     },
   };
 }

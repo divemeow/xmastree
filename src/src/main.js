@@ -172,9 +172,8 @@ async function boot() {
   const floatOffset = new THREE.Vector3();
   const floatTurn = new THREE.Quaternion();
   const starHome = { position: star.group.position.clone(), quaternion: star.group.quaternion.clone(), away: false };
-  const garlandHome = { position: garland.group.position.clone(), quaternion: garland.group.quaternion.clone(), away: false };
   // 让一样东西跟着树散开、合拢。home 记着它原来的位置和朝向。
-  // 树顶、彩带这些单独的物件散开时飘在空中：真实影子跟着收掉，合拢时再恢复。
+  // 树顶这些单独的物件散开时飘在空中：真实影子跟着收掉，合拢时再恢复。
   // （树自己的影子是树芯投的，见 tree.js；礼物在 gifts.js 里同样处理。）
   function floatPiece(object, home) {
     if (scatter.amount > 0) {
@@ -342,7 +341,9 @@ async function boot() {
     const distance = 9.6 * pullback;
     camera.position.set(0.0001, 2.7 + (distance - 9.6) * 0.1, distance);
     controls.minDistance = 5;
-    controls.maxDistance = distance * 1.5;
+    // 散开（镜头退到 1.52 倍）加上入场开头的推近（1.18 倍）最多到 1.79 倍左右；上限留给 2 倍，
+    // 不然控制器会把镜头悄悄拉回来，入场结束时镜头就比平时更近了。
+    controls.maxDistance = distance * 2;
     controls.update();
     interacted = false;
     dirty = true;
@@ -1223,7 +1224,7 @@ async function boot() {
   let lightTime = skipIntro ? INTRO.end : 0;
   let sceneTime = state.get('motionPaused') ? 12 : 0;
   let snowTime = sceneTime;
-  let previous = performance.now();
+  let previous = -1;
   let azimuth = 0;
   let frames = 0;
   let frameTime = 0;
@@ -1261,14 +1262,19 @@ async function boot() {
     }
     if (idle && now - lastRender < stride * refresh - 2) return;
     lastRender = now;
-    const dt = Math.min(0.05, (now - previous) / 1000);
+    // 第一帧要编译着色器，可能卡上半秒。场景动画的步长封顶在 0.05 秒，免得一帧跳太远；
+    // 灯光的计时（lightTime）按真实流逝的时间走，才能和入场的时间表对上（彩灯亮到树顶、星星亮起都在入场结束之前）。
+    // 第一帧没有上一帧可比：直接把这一帧的时间记为起点，步长算 0。
+    if (previous < 0) previous = now;
+    const rawDt = Math.max(0, (now - previous) / 1000);
+    const dt = Math.min(0.05, rawDt);
     previous = now;
     // 系统要求减少动态效果时保留缓慢的飘雪和灯光明暗，关掉自动旋转和风吹摆动。
     const calm = still || appearance.reduced;
     const motion = still ? 0 : dt;
     const sway = (WIND[state.get('wind')] || WIND.breeze).sway * (calm ? 0 : 1);
     renderer.info.reset();
-    lightTime += still ? 0 : dt;
+    lightTime += still ? 0 : Math.min(rawDt, 1);
     sceneTime += still ? 0 : dt;
     snowTime += still ? 0 : dt * (appearance.reduced ? 0.55 : 1);
 
@@ -1295,6 +1301,7 @@ async function boot() {
     azimuth = next;
     if (Math.abs(delta) > 1e-6) ornaments.impulse(delta * 14 * Math.sin(azimuth), delta * 14 * Math.cos(azimuth));
 
+    starFlash = 0;
     if (where === 'tree') {
     lights.update(lightTime, dt);
     lighting.update(lights.colors, lights.average);
@@ -1307,9 +1314,13 @@ async function boot() {
     tree.update(sceneTime, sway, scatter);
     // 挂饰的入场、摆动和星光是对用户操作的回应，按真实时间推进，动效暂停时也照常播放。
     ornaments.update(dt, sceneTime, sway, scatter);
-    star.update(lightTime, motion, Math.min(1, Math.max(0, (lightTime - 2.4) / 0.9)));
+    const starLevel = Math.min(1, Math.max(0, (lightTime - 2.4) / 0.9));
+    // 星星刚亮起的那一下闪光（0 → 1 → 0）：光晕放大、整幅画面的辉光冲一下，再回到平时的样子。
+    starFlash = Math.sin(Math.PI * starLevel) ** 2;
+    star.update(lightTime, motion, starLevel, starFlash);
     floatPiece(star.group, starHome);
-    floatPiece(garland.group, garlandHome);
+    // 彩带拆成一小截一小截，跟着树散开、合拢（见 garland.js）。
+    garland.update(scatter);
     gifts.float(scatter);
     sky.update(lightTime, pixelRatio);
     ground.update(lightTime, pixelRatio);
@@ -1323,7 +1334,7 @@ async function boot() {
       house.camera.position.copy(camera.position);
       house.update(dt, sceneTime, { paused: still, reduced: appearance.reduced });
     }
-    if (bloom) bloom.strength = 0.14 + (state.get('glow') / 100) * 0.8;
+    if (bloom) bloom.strength = 0.14 + (state.get('glow') / 100) * 0.8 + starFlash * 0.3;
     for (const tick of pendingTicks) tick();
     render();
     dirty = false;
@@ -1355,11 +1366,16 @@ async function boot() {
   }
   const intro = createIntro({
     onStart() {
+      // 画面出来前的着色器编译可能卡上半秒到一两秒；入场的时间从这一刻起算，灯光的时间也重新起算，
+      // 彩灯亮到树顶、星星亮起才和入场的时间表对得上。
+      lightTime = 0;
       ui.playIntro();
       for (const type of INTRO_EVENTS) window.addEventListener(type, hurryIntro, INTRO_LISTENER);
     },
     onEnd() {
       for (const type of INTRO_EVENTS) window.removeEventListener(type, hurryIntro, INTRO_LISTENER);
+      // 入场结束时（包括被操作提前收尾、暂停时直接收尾），灯一定是全部亮好的样子。
+      lightTime = Math.max(lightTime, INTRO.end);
       ui.endIntro();
       // 入场结束时星星正好亮起来，音乐从这里开始。
       startMusic();
@@ -1370,10 +1386,20 @@ async function boot() {
   // 它会突然补一次收尾，提示闪一下。
   if (skipIntro) intro.finish();
   let introDistance = 1;
+  let introScatter = false; // 入场还在替碎片散开的程度做主
+  let starFlash = 0; // 星星刚亮起时那一下闪光的强度，0 到 1
   const introOffset = new THREE.Vector3();
-  // 把这一帧的亮度和镜头距离用到画面上；pose 为空表示回到平时的样子。
+  // 把这一帧的亮度、镜头距离和碎片散开的程度用到画面上；pose 为空表示回到平时的样子。
   function applyIntro(pose) {
     if (grade) grade.setExposure(pose ? pose.exposure : 1);
+    // 入场开头碎片是散开的，聚拢成树以后把散开的程度交还给平时的手势（见 scatter.preview）。
+    if (pose) {
+      scatter.preview(pose.scatter);
+      introScatter = true;
+    } else if (introScatter) {
+      scatter.preview(0);
+      introScatter = false;
+    }
     const distance = pose ? pose.distance : 1;
     if (distance === introDistance) return;
     // 沿着视线把镜头挪远或挪近，所以这期间拖着转、滚轮缩放都照常有效。
@@ -1382,10 +1408,11 @@ async function boot() {
     introDistance = distance;
   }
   // 树散开以后占的地方更大。镜头沿着视线往后退一点，整片碎片都落在画面里；合拢时再回来。
+  // 入场开头的散开由入场的镜头距离（见 intro.js）管，这里不重复拉远。
   let scatterDistance = 1;
   const scatterView = new THREE.Vector3();
   function applyScatterView() {
-    const want = 1 + scatter.amount * 0.52;
+    const want = introScatter ? 1 : 1 + scatter.amount * 0.52;
     if (Math.abs(want - scatterDistance) < 1e-4) return;
     scatterView.copy(camera.position).sub(controls.target).multiplyScalar(want / scatterDistance);
     camera.position.copy(controls.target).add(scatterView);
@@ -1526,6 +1553,8 @@ async function boot() {
       uncapped = value;
     },
   };
+  // 从第一帧画面本身的时间戳起算（见 frame 里的 previous）：搭场景花的时间不算进去，
+  // 灯光的时间（lightTime）才能和入场的时间表从同一刻起算。
   renderer.setAnimationLoop(frame);
 }
 

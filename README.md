@@ -5,13 +5,13 @@
 - 成品是一个离线的网页文件，双击就能打开，不需要安装，也不联网。
 - 树、雪地、星空、小屋和全部贴图都是打开时由代码现画的，音乐也是浏览器现场弹出来的。
 - 所有图形和声音都在本地生成，页面不向任何服务器发送数据。
-- 许可证：[MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE)（SPDX: `MIT OR Apache-2.0`） · 作者：潜水喵喵鱼 · 当前版本：`V1.0.0`
+- 许可证：[MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE)（SPDX: `MIT OR Apache-2.0`） · 作者：DiveMeow · 当前版本：`V1.0.1`
 
 ## 怎么打开
 
-1. 到 [Releases](https://github.com/divemeow/xmastree/releases/latest) 下载 `xmastree-V1.0.0.zip`，解压后双击里面的 `圣诞树 V1.0.0.html`，会用默认浏览器打开。推荐新版的 Chrome 或 Edge。也可以按下面“从源码构建”自己生成到 `release/` 文件夹。
+1. 到 [Releases](https://github.com/divemeow/xmastree/releases/latest) 下载 `xmastree-V1.0.1.zip`，解压后双击里面的 `xmastree-V1.0.1.html`，会用默认浏览器打开。推荐新版的 Chrome 或 Edge。也可以按下面“从源码构建”自己生成到 `release/` 文件夹。
 2. 想用手势：点左下角的“手势”，再点“开”。浏览器询问是否允许使用摄像头时选“允许”。
-3. 发给别人时，把 `圣诞树 V1.0.0.html` 和 `圣诞树 V1.0.0 手势模型.js` 一起发，并放在同一个文件夹里。只发网页也能用，只是没有手势。
+3. 发给别人时，把 `xmastree-V1.0.1.html` 和 `xmastree-V1.0.1-gesture-model.js` 一起发，并放在同一个文件夹里。只发网页也能用，只是没有手势。
 
 ## 功能
 
@@ -38,7 +38,7 @@
 
 做手势时让整只手连着手腕都在摄像头的画面里。手贴着画面边缘时，页面会提醒往哪个方向挪。
 
-手势识别要用旁边的 `圣诞树 V1.0.0 手势模型.js`，所以两个文件要放在一起。有些软件自带的预览窗口不允许运行手势识别，这时请在文件夹里双击网页文件，用 Edge 或 Chrome 打开。
+手势识别要用旁边的 `xmastree-V1.0.1-gesture-model.js`，所以两个文件要放在一起。有些软件自带的预览窗口不允许运行手势识别，这时请在文件夹里双击网页文件，用 Edge 或 Chrome 打开。
 
 ## 隐私
 
@@ -76,7 +76,7 @@ cd ..
 node build.mjs
 ```
 
-构建结果写入本地 `release/`：`圣诞树 V1.0.0.html` 和 `圣诞树 V1.0.0 手势模型.js`。`release/` 不进 Git，发布时把这两个文件上传到 GitHub Releases。
+构建结果写入本地 `release/`：`xmastree-V1.0.1.html` 和 `xmastree-V1.0.1-gesture-model.js`。`release/` 不进 Git，发布时把这两个文件上传到 GitHub Releases。
 
 `deps/.npmrc` 把依赖的下载源设成了国内的镜像，可以按需要改成别的。
 
@@ -111,6 +111,7 @@ node tools/gesture-rules.mjs   # 手势规则和判定，只需要 Node
 
 | 版本 | 主要变化 |
 | --- | --- |
+| V1.0.1 | 入场动画改成“星尘聚树”：打开时圣诞树是一团散开的星尘，旋转着聚拢成树，彩灯自下而上亮起，星星亮起时闪一下光；树散开时彩带拆成一小截一小截跟着飘起。关于页面只保留正式版本的记录，制作者署名改为 GitHub 名字；成品文件名改为英文，下载后不用改名。 |
 | V1.0.0 | 第一个版本：离线可玩的互动圣诞树网页，以 MIT 或 Apache-2.0 双许可在 GitHub 开源。 |
 
 每个版本的源码目录里都有一份 `README.md`，记着那个版本的功能、验收结果和设计过程（现在是 [src/README.md](src/README.md)）。

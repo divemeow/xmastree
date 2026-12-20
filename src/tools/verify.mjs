@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const version = (await import(pathToFileURL(path.join(here, '..', 'src', 'version.js')).href)).VERSION;
-const file = path.resolve(here, '..', '..', 'release', `圣诞树 ${version}.html`);
+const file = path.resolve(here, '..', '..', 'release', `xmastree-${version}.html`);
 const url = pathToFileURL(file).href;
 const shots = path.join(os.tmpdir(), 'xmastree-build', 'v5', 'shots');
 fs.mkdirSync(shots, { recursive: true });
@@ -111,7 +111,7 @@ async function run() {
   // 成品开头的版权与许可声明。
   const html = fs.readFileSync(file, 'utf8');
   const head = html.slice(0, 1200);
-  record('成品开头写有版本、作者和双许可声明', head.includes(version) && head.includes('潜水喵喵鱼') && head.includes('MIT') && head.includes('Apache') && head.includes('MIT OR Apache-2.0'));
+  record('成品开头写有版本、作者和双许可声明', head.includes(version) && head.includes('DiveMeow') && head.includes('MIT') && head.includes('Apache') && head.includes('MIT OR Apache-2.0'));
   record('成品保留了 Three.js 的版权注释，并带有它的许可全文', (html.match(/Copyright 2010-2026 Three\.js Authors/g) || []).length >= 2 && html.includes('Copyright © 2010-2026 three.js authors') && /^<!doctype html>/i.test(html));
   record('成品里没有本机的用户文件夹路径', !/AppData/i.test(html) && !/(?:Users|Documents and Settings)[\\/]+[^\\"'`\s<>]+/i.test(html));
 
@@ -660,9 +660,9 @@ async function run() {
     await wait(400);
     const aboutOpen = await tab.evaluate(() => ({ shown: !document.getElementById('modal-about').hidden, inside: document.getElementById('modal-about').contains(document.activeElement) }));
     const aboutText = await tab.evaluate(() => document.getElementById('about-body').textContent);
-    // 版本记录要把每一个版本都列出来：从 V0.0.5 到 V0.0.7 的说明一度漏了，最后一条还错标成了当时的版本号。
+    // 版本记录只列正式版本（从 V1.0.0 起），每个版本都要有说明，最后一条是当前版本。
     const history = await tab.evaluate(() => Array.from(document.querySelectorAll('#about-body ul li')).map((li) => ({ version: li.querySelector('b')?.textContent || '', text: li.querySelector('span')?.textContent || '' })));
-    record('关于页面的版本记录列出了每一个版本，最后一条是当前版本', history.map((item) => item.version).join(',') === 'V0.0.1,V0.0.2,V0.0.3,V0.0.4,V0.0.5,V0.0.6,V0.0.7,V1.0.0' && history.every((item) => item.text.length > 10) && history[history.length - 1].version === version, history.map((item) => item.version).join(' '));
+    record('关于页面的版本记录列出了每一个版本，最后一条是当前版本', history.map((item) => item.version).join(',') === 'V1.0.0,V1.0.1' && history.every((item) => item.text.length > 10) && history[history.length - 1].version === version, history.map((item) => item.version).join(' '));
     let stayedInside = true;
     for (let i = 0; i < 4; i++) {
       await tab.keyboard.press('Tab');
@@ -672,7 +672,7 @@ async function run() {
     await tab.keyboard.press('Escape');
     await wait(300);
     const aboutClosed = await tab.evaluate(() => ({ hidden: document.getElementById('modal-about').hidden, focus: document.activeElement.id, panelOpen: !document.getElementById('panel-more').hidden }));
-    record('关于页面可以打开，内容包含版本、作者、创作说明、音乐来源和许可', aboutOpen.shown && [version, '潜水喵喵鱼', 'MIT OR Apache-2.0', 'MIT License', 'Copyright (c) 2026 潜水喵喵鱼', 'Copyright © 2010-2026 three.js authors', 'Apache License', 'Version 2.0, January 2004', '创作说明', '十一首'].every((text) => aboutText.includes(text)), `正文 ${aboutText.length} 字`);
+    record('关于页面可以打开，内容包含版本、作者、创作说明、音乐来源和许可', aboutOpen.shown && [version, 'DiveMeow', 'MIT OR Apache-2.0', 'MIT License', 'Copyright (c) 2026 DiveMeow', 'Copyright © 2010-2026 three.js authors', 'Apache License', 'Version 2.0, January 2004', '创作说明', '十一首'].every((text) => aboutText.includes(text)), `正文 ${aboutText.length} 字`);
     record('关于页面打开时焦点留在页面内，按 Esc 关闭后回到“关于”按钮', aboutOpen.inside && stayedInside && aboutClosed.hidden && aboutClosed.focus === 'btn-about' && aboutClosed.panelOpen, JSON.stringify(aboutClosed));
     await tab.click('#btn-about');
     await wait(300);
